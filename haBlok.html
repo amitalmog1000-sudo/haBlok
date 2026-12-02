@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הבלוק | שעשועון מיינקראפט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a night-time TV game-show studio, loud and playful, for Minecraft players.
+   IDEA: a floor show where every player owns a block; battles under a chess clock; friends join by link.
+   PICTURE: the 3D studio: LED wall, mirrored floor, gold-rimmed tiles, glossy pawns, podium with buzzers.
+   COLOUR and TYPE: studio navy, LED blue, gold buttons, grass-green accent; Secular One + Rubik.
+   LAYOUT: full-screen studio, HUD panels float over it; stacked controls on phones. */
+:root{color-scheme:dark;--bg:#040822;--navy:#0a1446;--led:#1f4fe0;--gold:#f6c343;--gold2:#c98a12;--grass:#62b443;--ink:#eef3ff;--dim:#9fb0e0;--red:#ff5a4f;--panel:rgba(8,16,58,.93)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.hide{display:none!important}
+.h{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);font-weight:700}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.16)}
+.gold{background:linear-gradient(#ffd75e,#e8a91c);color:#2a1a00;border:0;box-shadow:0 3px 0 #9a6a08,0 0 24px rgba(246,195,67,.35)}
+.gold:hover:not(:disabled){background:linear-gradient(#ffe07a,#f0b42a)}
+.big{font-family:"Secular One",Rubik,sans-serif;font-size:clamp(22px,4vw,30px);padding:14px 28px;width:min(420px,100%)}
+.panel{background:var(--panel);border:1px solid rgba(110,150,255,.35);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.04);backdrop-filter:blur(6px)}
+.ov{position:fixed;z-index:20}
+#landing{inset:auto 0 0 0;padding:0 16px 22px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;background:linear-gradient(transparent,rgba(4,8,34,.85) 40%)}
+#landing .tag{font-family:"Secular One";font-size:clamp(20px,3.4vw,28px);text-shadow:0 2px 12px #000}
+nav.links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
+nav.links a{color:var(--dim);text-decoration:none;padding:8px 10px;font-size:14px;border-radius:8px}
+nav.links a:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+#flatLogo{position:fixed;top:24px;inset-inline:0;text-align:center;z-index:5}
+#flatLogo span{font-family:"Secular One";font-size:clamp(48px,10vw,96px);color:var(--gold);text-shadow:0 4px 0 #6b4a00,0 0 30px rgba(246,195,67,.5)}
+.side{top:50%;inset-inline-start:max(3vw,12px);transform:translateY(-50%);width:min(460px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;padding:22px}
+.side h2{font-size:clamp(28px,4vw,38px);color:var(--gold);margin-bottom:14px}
+.lbl{font-size:14px;color:var(--dim);margin:14px 0 6px}
+.txt{width:100%;min-height:48px;padding:10px 14px;border-radius:10px;border:2px solid var(--gold2);background:#050b2e;font-size:17px}
+.code-in{font-family:"Secular One";font-size:34px;letter-spacing:.3em;text-align:center;direction:ltr}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.sw{aspect-ratio:1;border-radius:8px;border:3px solid transparent;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.sw[aria-pressed=true]{border-color:#fff;transform:scale(1.06)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-height:44px;padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);font-weight:500;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#2a1a00;border-color:var(--gold);font-weight:700}
+.seg.ro button{pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.modes{display:grid;gap:10px}
+.mode{display:block;text-align:start;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:linear-gradient(135deg,rgba(31,79,224,.35),rgba(31,79,224,.08))}
+.mode b{display:block;font-family:"Secular One";font-size:22px;color:#fff;font-weight:400}
+.mode span{font-size:14px;color:var(--dim)}
+.mode:hover{border-color:var(--gold)}
+.mode.hot{background:linear-gradient(135deg,rgba(246,195,67,.35),rgba(246,195,67,.08));border-color:rgba(246,195,67,.6)}
+details.set{margin-top:16px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+details.set summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--gold)}
+#catpick{inset:12px;margin:auto;max-width:980px;max-height:calc(100vh - 24px);overflow:auto;padding:22px}
+#catpick h2{font-size:clamp(26px,4vw,36px);color:var(--gold)}
+.cgrp{font-size:14px;color:var(--dim);margin:16px 0 8px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.cat{text-align:start;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.1);background:rgba(31,79,224,.18);min-height:44px}
+.cat b{display:block;font-family:"Secular One";font-size:20px;font-weight:400;color:#fff}
+.cat span{font-size:13px;color:var(--dim)}
+.cat[aria-pressed=true]{border-color:var(--gold);background:rgba(246,195,67,.16)}
+/* lobby */
+#lobby{width:min(520px,calc(100vw - 24px))}
+.codebox{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:#050b2e;border:2px dashed rgba(246,195,67,.6)}
+.codebox .c{font-family:"Secular One";font-size:40px;letter-spacing:.18em;color:var(--gold);direction:ltr;line-height:1}
+.codebox .sp{flex:1}
+.note{font-size:13px;color:var(--dim);margin:8px 0 0}
+.plist{display:grid;gap:6px}
+.pl{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05)}
+.pl .dot{width:22px;height:22px;border-radius:50% 50% 6px 6px;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+.pl b{font-weight:700}.pl small{color:var(--dim)}.pl .sp{flex:1}
+.pl .tagx{font-size:12px;padding:2px 8px;border-radius:99px;background:rgba(246,195,67,.2);color:var(--gold)}
+.pl .kick{min-height:36px;padding:4px 10px;font-size:13px}
+.sel{width:100%;min-height:46px;border-radius:10px;border:2px solid var(--gold2);background:#050b2e;padding:8px 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:4px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);font-size:14px}
+.chips button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.chips.ro button{pointer-events:none}
+/* top bar */
+#top{top:10px;inset-inline:10px;display:flex;align-items:center;gap:8px;z-index:25}
+#top .pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:8px 14px;border-radius:999px;background:var(--panel);border:1px solid rgba(110,150,255,.3);font-weight:700;font-size:15px}
+#top .sp{flex:1}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--panel);border:1px solid rgba(110,150,255,.3);padding:0;flex:none}
+.ib svg{width:22px;height:22px}
+.ib.on{background:var(--grass);border-color:#9be27a;color:#062000}
+.ib.den{opacity:.5}
+#plPanel{top:62px;inset-inline-end:10px;width:min(340px,calc(100vw - 20px));max-height:70vh;overflow:auto;padding:14px;z-index:26}
+#plPanel h3{margin:0 0 8px;font-family:"Secular One";font-weight:400;color:var(--gold);font-size:22px}
+#msg{bottom:16px;inset-inline:0;margin:auto;width:min(720px,calc(100vw - 24px));padding:14px 18px;text-align:center}
+#msg .mt{font-size:clamp(17px,2.6vw,21px);font-weight:700}
+#msg .mt small{display:block;font-weight:400;color:var(--dim);font-size:14px}
+#msg .mb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+#msg .mb:empty{display:none}
+.cd{display:inline-block;min-width:2ch;color:var(--gold)}
+/* battle */
+#battle{inset:0;display:grid;align-content:start;justify-items:center;padding:66px 12px 12px;gap:10px;background:radial-gradient(ellipse at 50% 30%,rgba(4,8,34,.25),rgba(4,8,34,.75))}
+.bwrap{width:min(1040px,100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.clock{padding:14px;border-radius:16px;background:var(--panel);border:2px solid rgba(255,255,255,.12);display:flex;flex-direction:column;justify-content:center;gap:6px;text-align:center;transition:.2s}
+.clock .cn{font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clock .ct{font-family:"Secular One";font-size:clamp(40px,6vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.clock .cb{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.clock .cb i{display:block;height:100%;background:var(--c,#fff)}
+.clock.act{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,195,67,.25),0 0 40px rgba(246,195,67,.25)}
+.clock.low .ct{color:var(--red)}
+.clock .cs{font-size:13px;color:var(--dim);min-height:1.5em}
+.screen{position:relative;border-radius:18px;padding:18px 20px 22px;text-align:center;background:linear-gradient(#0d2486,#081a63);border:3px solid #2a5cff;box-shadow:0 0 50px rgba(42,92,255,.45),inset 0 0 60px rgba(0,0,0,.35);overflow:hidden;min-height:250px;display:flex;flex-direction:column;justify-content:center}
+.screen::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(255,255,255,.09) 1px,transparent 1.6px) 0 0/8px 8px;pointer-events:none}
+.bcat{font-size:14px;color:#b9c8ff;font-weight:700}
+.bprompt{font-family:"Secular One";font-size:clamp(20px,3vw,26px);color:var(--gold)}
+.bq{font-family:"Secular One";font-size:clamp(26px,4.6vw,44px);line-height:1.2;margin:14px 0 6px;text-wrap:balance;position:relative}
+.bq.ltr{direction:ltr;letter-spacing:.18em}
+.bans{min-height:1.6em;font-size:clamp(18px,2.6vw,24px);font-weight:900;position:relative}
+.bans.ok{color:#8bf06a}.bans.rv{color:var(--gold)}.bans.no{color:var(--red)}
+.screen.okf{animation:okf .45s}.screen.nof{animation:nof .4s}
+@keyframes okf{0%{box-shadow:0 0 0 0 #8bf06a,0 0 80px #8bf06a}100%{box-shadow:0 0 50px rgba(42,92,255,.45)}}
+@keyframes nof{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bin{width:min(720px,100%);display:flex;gap:8px;align-items:center}
+.bin input{flex:1;min-height:52px;border-radius:12px;border:2px solid var(--gold2);background:#050b2e;padding:8px 14px;font-size:18px}
+.bin.stand input{border-color:#5a6bb0}
+.bin .ib{width:52px;height:52px}
+.bin .skip{min-height:52px;font-weight:900;background:#2b3570}
+.heard{min-height:1.5em;color:var(--dim);font-size:15px;text-align:center}
+.bturn{font-weight:700;font-size:17px;text-align:center}
+.standbar{font-size:14px;color:var(--dim);text-align:center}
+.standbar b{color:var(--gold)}
+#intro{inset:0;display:grid;place-items:center;background:rgba(4,8,34,.55);padding:16px}
+#intro .panel{padding:26px;text-align:center;width:min(560px,100%)}
+#intro .vs{font-family:"Secular One";font-size:clamp(26px,5vw,40px);line-height:1.15}
+#intro .vs em{font-style:normal;color:var(--gold);margin:0 .3em}
+#intro .ic{margin-top:14px;font-size:17px}
+#intro .ex{margin-top:8px;color:var(--dim)}
+#intro .ex b{color:#fff}
+#intro .count{font-family:"Secular One";font-size:56px;color:var(--gold);margin-top:8px}
+#banner{inset:0;display:grid;place-items:center;pointer-events:none;z-index:30}
+#banner div{font-family:"Secular One";font-size:clamp(56px,14vw,150px);color:var(--gold);text-shadow:0 6px 0 #6b4a00,0 0 60px rgba(246,195,67,.6);animation:pop 1.8s ease both}
+@keyframes pop{0%{transform:scale(.3);opacity:0}20%{transform:scale(1.1);opacity:1}80%{transform:scale(1);opacity:1}100%{transform:scale(1.05);opacity:0}}
+#end{inset:auto 0 16px 0;margin:auto;width:min(480px,calc(100vw - 24px));padding:24px;text-align:center}
+#end h2{font-size:clamp(34px,6vw,52px);color:var(--gold)}
+#end p{color:var(--dim);margin:8px 0}
+#toast{top:70px;inset-inline:0;margin:auto;width:fit-content;max-width:calc(100vw - 24px);padding:10px 18px;z-index:45;font-weight:700}
+#page{inset:0;background:rgba(2,5,24,.86);overflow:auto;z-index:35;padding:20px 12px 60px}
+#page article{max-width:820px;margin:0 auto;padding:26px clamp(18px,4vw,40px)}
+#page h1{font-size:clamp(34px,6vw,52px);color:var(--gold)}
+#page h2{font-size:26px;margin:28px 0 8px;color:#fff}
+#page p,#page li{color:#d4ddff;max-width:68ch}
+#page .lead{font-size:18px;color:#fff}
+#page table{width:100%;border-collapse:collapse;margin-top:8px}
+#page td,#page th{text-align:start;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.1);vertical-align:top}
+#page .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
+#page .stats div{padding:14px;border-radius:12px;background:rgba(31,79,224,.2)}
+#page .stats b{display:block;font-family:"Secular One";font-size:34px;color:var(--gold);font-weight:400}
+#page .cc{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+#page .cc b{font-family:"Secular One";font-size:20px;font-weight:400;color:#fff}
+#page .cc .q{color:var(--gold);margin-inline-start:8px}
+#page .cc small{color:var(--dim);display:block}
+.close{position:sticky;top:0;float:inline-end;margin:-6px -6px 0 0}
+#flat{position:fixed;inset:0;display:grid;place-items:center;padding:150px 16px 210px;perspective:900px}
+#flatGrid{display:grid;gap:6px;transform:rotateX(28deg);padding:10px;border:3px solid var(--gold);border-radius:8px;box-shadow:0 0 40px rgba(246,195,67,.3);width:min(92vw,560px)}
+#flatGrid div{aspect-ratio:1;border-radius:6px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-weight:700;font-size:clamp(10px,1.8vw,15px);padding:4px;color:#fff;text-shadow:0 1px 3px #000;position:relative}
+#flatGrid div small{font-weight:400;opacity:.9}
+#flatGrid div.hl{outline:4px solid var(--gold);animation:hlp .8s infinite alternate}
+@keyframes hlp{to{outline-color:#fff}}
+#flatGrid div.fl{filter:brightness(1.8)}
+@media(max-width:700px){
+ .bwrap{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "s s"}
+ #ck0{grid-area:a}#ck1{grid-area:b}.screen{grid-area:s;min-height:200px}
+ .clock{padding:8px;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+ .clock .cn{width:100%;font-size:15px}.clock .ct{font-size:34px}.clock .cb{flex:1 1 100%}.clock .cs{display:none}
+ #battle{padding-top:62px}
+ .side{top:auto;bottom:10px;transform:none;inset-inline:10px;width:auto;max-height:74vh}
+ #lobby{width:auto}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="אולפן השעשועון"></canvas>
+<div id="flat" class="hide"><div id="flatGrid"></div></div>
+<div id="flatLogo" class="hide"><span>הבלוק</span></div>
+<canvas id="fx"></canvas>
+
+<header id="top" class="ov hide">
+ <button class="ib" id="exitB" title="יציאה" aria-label="יציאה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <button class="pill" id="leftPill">הבלוק</button>
+ <div class="sp"></div>
+ <button class="ib hide" id="hostSkipB" title="דילוג על מי שלא עונה" aria-label="דילוג על מי שלא עונה"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM15 5h3v14h-3z"/></svg></button>
+ <button class="ib" id="pauseB" title="עצירה" aria-label="עצירה"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+ <button class="ib" id="sndB" title="צלילים" aria-label="צלילים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path id="sndW" d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+ <button class="ib" id="micTop" title="מיקרופון" aria-label="מיקרופון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+</header>
+<section id="plPanel" class="ov panel hide"><h3>על הרצפה וביציע</h3><div class="plist" id="plList"></div></section>
+
+<section id="landing" class="ov">
+ <div class="tag">שעשועון הרצפה של מיינקראפט · עונים בקול</div>
+ <button class="btn gold big" id="enterB">נכנסים לאולפן</button>
+ <nav class="links"><a href="#about">אודות</a><a href="#how-to-play">איך משחקים</a><a href="#categories">קטגוריות</a><a href="#faq">שאלות נפוצות</a></nav>
+</section>
+
+<section id="profile" class="ov panel side hide">
+ <h2 class="h">איך קוראים לך?</h2>
+ <input class="txt" id="nameI" maxlength="14" placeholder="השם שיופיע על הרצפה" autocomplete="off">
+ <div class="lbl">הצבע של הדמות שלך</div>
+ <div class="swatches" id="swatches"></div>
+ <div class="lbl">על הראש</div>
+ <div class="seg" id="hats"></div>
+ <div class="row"><button class="btn gold big" id="profileOk">יאללה</button></div>
+</section>
+
+<section id="menu" class="ov panel side hide">
+ <h2 class="h" id="hello">שלום!</h2>
+ <div class="modes">
+  <button class="mode hot" data-mode="room"><b>חדר עם חברים</b><span>פותחים חדר, שולחים קישור, וכל אחד נכנס מהטלפון או מהמחשב שלו. עד 25 על הרצפה.</span></button>
+  <button class="mode" data-mode="join"><b>הצטרפות לחדר</b><span>קיבלתם קוד של 5 ספרות? נכנסים איתו.</span></button>
+  <button class="mode" data-mode="quick"><b>משחק מהיר</b><span>רצפה של 3×3 נגד מתמודדים ממוחשבים. עולים מיד.</span></button>
+  <button class="mode" data-mode="duel"><b>אחד על אחד</b><span>סדרת קרבות נגד המחשב, הטוב מ-3 או מ-5.</span></button>
+  <button class="mode" data-mode="local"><b>שניים על מסך אחד</b><span>אחד על אחד מול מי שיושב לידכם.</span></button>
+  <button class="mode" data-mode="floor"><b>נגד המחשב</b><span>רצפה בגודל שתבחרו, ברמה שתבחרו.</span></button>
+ </div>
+ <details class="set">
+  <summary>הגדרות למשחק נגד המחשב</summary>
+  <div class="lbl">גודל הרצפה</div><div class="seg" data-set="size"></div>
+  <div class="lbl">שעון לכל מתמודד/ת</div><div class="seg" data-set="clock"></div>
+  <div class="lbl">רמת המחשב</div><div class="seg" data-set="bot"></div>
+  <div class="lbl">קושי השאלות</div><div class="seg" data-set="qd"></div>
+  <div class="lbl">אחד על אחד</div><div class="seg" data-set="best"></div>
+ </details>
+ <label class="chk"><input type="checkbox" id="introChk" checked> הסבר קצר לפני כל קרב</label>
+ <div class="row"><button class="btn" id="micTestB">בדיקת מיקרופון</button><button class="btn" id="editProfile">שינוי שם ודמות</button></div>
+</section>
+
+<section id="join" class="ov panel side hide">
+ <h2 class="h">הצטרפות לחדר</h2>
+ <p>מקלידים את הקוד שקיבלתם מהמארח/ת.</p>
+ <input class="txt code-in" id="codeI" inputmode="numeric" maxlength="5" placeholder="12345" autocomplete="off">
+ <p class="note" id="joinNote"></p>
+ <div class="row"><button class="btn gold big" id="joinOk">נכנסים</button><button class="btn" data-back>חזרה</button></div>
+</section>
+
+<section id="lobby" class="ov panel side hide">
+ <h2 class="h">חדר עם חברים</h2>
+ <div class="codebox"><div><div class="note" style="margin:0">קוד החדר</div><div class="c" id="lobCode">-----</div></div><div class="sp"></div><button class="btn gold" id="copyLink">העתקת קישור</button></div>
+ <p class="note" id="lobNote"></p>
+ <div class="lbl" id="lobCount">על הרצפה</div>
+ <div class="plist" id="lobList"></div>
+ <div id="myCatWrap"><div class="lbl">הקטגוריה שלך</div><select class="sel" id="myCat"></select></div>
+ <details class="set" id="lobSet" open>
+  <summary id="lobSetSum">הגדרות החדר</summary>
+  <div class="lbl">מצב</div><div class="seg" data-rs="m"></div>
+  <div class="lbl">גודל הרצפה</div><div class="seg" data-rs="n"></div>
+  <div class="lbl">שעון</div><div class="seg" data-rs="ck"></div>
+  <div class="lbl">קושי השאלות</div><div class="seg" data-rs="qd"></div>
+  <div class="lbl">קטגוריות</div><div class="seg" data-rs="cats"></div>
+  <div class="lbl">משבצות ריקות</div><div class="seg" data-rs="bots"></div>
+  <div class="lbl">רמת המתמודדים הממוחשבים</div><div class="seg" data-rs="bl"></div>
+  <div class="lbl">אחד על אחד</div><div class="seg" data-rs="best"></div>
+  <div class="lbl">קטגוריות במשחק (לוחצים כדי להוציא)</div><div class="chips" id="exChips"></div>
+ </details>
+ <div class="row"><button class="btn gold big" id="startB">מתחילים!</button><button class="btn" id="leaveB">יציאה מהחדר</button></div>
+</section>
+
+<section id="p2" class="ov panel side hide">
+ <h2 class="h">מי משחק/ת מולך?</h2>
+ <input class="txt" id="name2" maxlength="14" placeholder="השם של השחקן/ית השני/ה" autocomplete="off">
+ <div class="lbl">צבע</div>
+ <div class="swatches" id="swatches2"></div>
+ <div class="row"><button class="btn gold big" id="p2Ok">ממשיכים</button><button class="btn" data-back>חזרה</button></div>
+</section>
+
+<section id="mictest" class="ov panel side hide">
+ <h2 class="h">בדיקת מיקרופון</h2>
+ <p>לוחצים על המיקרופון, אומרים כמה מילים, ורואים מה המשחק שמע. אם אין מיקרופון, אפשר לשחק בהקלדה.</p>
+ <div class="row" style="align-items:center"><button class="ib" id="micTestToggle" style="width:56px;height:56px" aria-label="הפעלת מיקרופון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><div id="micHeard" style="flex:1;font-size:20px;font-weight:700">…</div></div>
+ <p id="micNote" style="color:var(--dim);font-size:14px"></p>
+ <div class="row"><button class="btn gold" data-back>סיימתי</button></div>
+</section>
+
+<section id="catpick" class="ov panel hide">
+ <h2 class="h" id="catTitle">באיזה תחום את/ה הכי טוב/ה?</h2>
+ <p style="color:var(--dim);margin:6px 0 0">הקטגוריה תופיע על המשבצת שלך. מי שיתקוף אותך יצטרך לענות בה.</p>
+ <div id="catList"></div>
+ <div class="row"><button class="btn gold big" id="catOk" disabled>לעלות לרצפה</button><button class="btn" id="catRand">הגרלה</button><button class="btn" data-back>חזרה</button></div>
+</section>
+
+<section id="msg" class="ov panel hide"><div class="mt"></div><div class="mb"></div></section>
+
+<section id="intro" class="ov hide"><div class="panel">
+ <div class="vs" id="introVs"></div>
+ <div class="ic" id="introCat"></div>
+ <div class="ex" id="introEx"></div>
+ <div class="count" id="introCount">3</div>
+ <button class="btn gold" id="introGo">מתחילים</button>
+</div></section>
+
+<section id="battle" class="ov hide">
+ <div class="bwrap">
+  <div class="clock" id="ck0"><div class="cn"></div><div class="ct">45</div><div class="cb"><i></i></div><div class="cs"></div></div>
+  <div class="screen" id="screen"><div class="bcat" id="bcat"></div><div class="bprompt" id="bprompt"></div><div class="bq" id="bq"></div><div class="bans" id="bans"></div></div>
+  <div class="clock" id="ck1"><div class="cn"></div><div class="ct">45</div><div class="cb"><i></i></div><div class="cs"></div></div>
+ </div>
+ <div class="bturn" id="bturn"></div>
+ <form class="bin" id="ansF">
+  <button type="button" class="ib" id="micB" title="מיקרופון" aria-label="מיקרופון"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+  <input id="ansI" placeholder="כתבו תשובה ולחצו Enter" autocomplete="off" enterkeyhint="send">
+  <button type="button" class="btn skip" id="skipB">דלג</button>
+ </form>
+ <div class="heard" id="heard"></div>
+ <div class="standbar" id="standbar"></div>
+</section>
+
+<section id="end" class="ov panel hide">
+ <h2 class="h" id="endT"></h2>
+ <p id="endP"></p>
+ <p id="endK"></p>
+ <div class="row" style="justify-content:center" id="endBtns"><button class="btn gold" id="againB">עוד משחק</button><button class="btn" id="toMenuB">לתפריט</button></div>
+</section>
+
+<div id="toast" class="ov panel hide"></div>
+<div id="banner" class="ov hide"><div></div></div>
+<section id="page" class="ov hide"><article class="panel" id="pageA"></article></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/objects/Reflector.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+{
+/* ================= DATA ================= */
+const CATS=[
+{id:'mobs',g:'עולם ויצורים',name:'מובים',q:'מי המוב?',how:'מופיע תיאור של יצור מהמשחק. אומרים את השם שלו, בעברית או באנגלית.',items:`
+ירוק ושקט, ומתפוצץ כשהוא מתקרב לשחקן|קריפר/creeper/קרייפר|1
+שחור וגבוה, ומתעצבן כשמסתכלים לו בעיניים|אנדרמן/enderman/אנדר מן|1
+יורה חצים בקשת ונשרף באור השמש|שלד/סקלטון/skeleton/סקלטן|1
+הולך לאט עם ידיים קדימה ונשרף בשמש|זומבי/zombie|1
+נותן צמר כשגוזזים אותו|כבשה/כבש/sheep/שיפ|1
+אפשר למלא ממנו דלי חלב|פרה/cow/מושרום/mooshroom/עז/goat|1
+מטפס על קירות, וביום לרוב לא תוקף|עכביש/ספיידר/spider|1
+מגן על הכפר ועשוי מברזל|גולם ברזל/איירון גולם/iron golem/גולם/golem|1
+הבוס הסופי במימד האנד|אנדר דרגון/דרקון/ender dragon/דרקון האנד/דרגון|1
+מחליף פריטים תמורת אמרלדים|כפרי/וילג׳ר/ווילג׳ר/villager/סוחר|1
+זורקת שיקויים וגרה בבקתה בביצה|מכשפה/witch/וויץ׳|1
+ענק לבן שמרחף בנתר ויורה כדורי אש|גאסט/ghast|2
+בוס שחור עם שלושה ראשים, מזמנים אותו עם גולגולות|וית׳ר/ויתר/wither/וויתר|2
+עיוור, חי בדיפ דארק ומוצא אותך לפי רעשים|וורדן/warden/ורדן|2
+תוקף מהשמיים בלילה אם לא ישנים כמה לילות|פאנטום/phantom|2
+קובייה ירוקה וקופצנית שמתפצלת לקטנות כשהיא מתה|סליים/slime|2
+חי בנתר, אוהב זהב ומחליף פריטים תמורת מטילי זהב|פיגלין/piglin|2
+דג עם עין אחת גדולה ששומר על המקדש התת-ימי|גרדיאן/guardian/אלדר גרדיאן/elder guardian|2
+קופסה סגולה בעיר האנד, והיריות שלה גורמות לך לרחף|שאלקר/shulker/שולקר|2
+מרחף עם מוטות בוערים ויורה כדורי אש במבצר הנתר|בלייז/blaze|2
+שודד עם קשת צולבת שמסתובב ליד מגדלים|פילג׳ר/pillager/פילאג׳ר|2
+מפחיד קריפרים ולפעמים מביא לך מתנה בבוקר|חתול/cat/קאט|2
+יצור כחול ומעופף שאוסף בשבילך פריטים ואוהב מוזיקה|אלאיי/allay/אליי|3
+אילג׳ר שמזמן ניבים מהאדמה ומשאיר טוטם כשהוא מת|אבוקר/evoker/אווקר|3
+אילג׳ר עם גרזן שתוקף בכפרים ובאחוזות|וינדיקטור/vindicator|3
+חיה ענקית שמגיעה בפשיטות ומנגחת הכול|רבאג׳ר/ravager/ראבאג׳ר|3
+דג שמתנפח ומרעיל את מי שנוגע בו|פאפרפיש/פאפר פיש/דג נפוח/pufferfish|3
+יצור חמוד מהמערות הירוקות שעוזר לך להילחם מתחת למים|אקסולוטל/axolotl|3`},
+{id:'biomes',g:'עולם ויצורים',name:'ביומים',q:'איזה ביום?',how:'מופיע תיאור של אזור בעולם. אומרים איזה ביום זה.',items:`
+חול, קקטוסים ומקדשים עם מלכודות|מדבר/desert|1
+עצים ענקיים, במבוק, פנדות ותוכים|ג׳ונגל/jungle|1
+שטח פתוח עם דשא, סוסים והרבה כפרים|מישור/מישורים/plains/פליינס|1
+מים עכורים, עצים עם גפנים, צפרדעים ובקתת מכשפה|ביצה/swamp/סוואמפ|1
+עצי שיטה שטוחים, אדמה יבשה וסוסים|סוואנה/savanna/סאוונה|2
+אדמה כתומה-אדומה בפסים ומכרות נטושים עם זהב|בדלנדס/badlands/מסה/mesa|2
+פטריות ענקיות ופרות-פטרייה, בלי יצורים עוינים|אי פטריות/mushroom fields/mushroom island/פטריות|2
+עצים כהים וצפופים, פטריות ענקיות ואחוזה של אילג׳רים|יער כהה/dark forest/roofed forest/יער אפל|2
+יער שכולו עצי ליבנה לבנים|יער ליבנה/birch forest/ליבנה/birch|2
+עצים ורודים שעלי כותרת נושרים מהם|דובדבן/cherry grove/צ׳רי/cherry/חורשת דובדבן|2
+חשוך מאוד, מלא בסקאלק, ושם גר הוורדן|דיפ דארק/deep dark|2
+שוניות אלמוגים צבעוניות ודגים טרופיים|אוקיינוס חם/warm ocean/שונית אלמוגים/אוקיינוס|2
+פסגות מושלגות גבוהות עם עזים|הרים/פסגות/mountains/peaks/הר|2
+מים קפואים, קרחונים ודובי קוטב|אוקיינוס קפוא/frozen ocean|2
+איים צפים של אבן צהבהבה עם עצים סגולים, אחרי הדרקון|האנד/אנד/end/end highlands|2
+מערה ירוקה עם אזליאה, פירות זוהרים ואקסולוטלים|מערות ירוקות/lush caves/לאש קייבס|3
+מערה עם נטיפים חדים ומים מטפטפים|מערות נטיפים/dripstone caves/דריפסטון|3
+עמודי קרח ענקיים ומחודדים בתוך שלג|קוצי קרח/ice spikes/אייס ספייקס|3
+יער בנתר עם עצים אדומים והוגלינים|יער ארגמן/crimson forest/קרימזון|3
+יער בנתר בצבע טורקיז עם המון אנדרמנים|יער מעוות/warped forest/וורפד|3
+עמק בנתר עם חול נשמות, להבות כחולות, שלדים וגאסטים|עמק חול הנשמות/soul sand valley/סול סנד ואלי|3
+ביצה עם עצים ששורשיהם מעל המים, ובוץ|ביצת מנגרובים/mangrove swamp/מנגרוב/mangrove|3`},
+{id:'structs',g:'עולם ויצורים',name:'מבנים',q:'איזה מבנה?',how:'מופיע תיאור של מבנה שנוצר בעולם. אומרים מה הוא.',items:`
+מקדש במדבר עם מלכודת טי אן טי מתחת לרצפה|מקדש מדבר/desert temple/פירמידה/desert pyramid|1
+בתים, נפחייה, שדות ואנשים שאפשר לסחור איתם|כפר/village/וילג׳|1
+ספינה שקועה בקרקעית עם תיבות אוצר|ספינה טרופה/shipwreck/ספינה טבועה|1
+מסתתר מתחת לאדמה ובו פורטל האנד|מבצר/stronghold/סטרונגהולד|2
+מבצר בנתר עם בלייזים ושלדי וית׳ר|מבצר נתר/nether fortress/נתר פורטרס|2
+טירה שחורה בנתר עם פיגלינים והמון זהב|באסטיון/bastion|2
+מגדלים סגולים באנד, ולפעמים ספינה עם אליטרה|עיר אנד/end city/אנד סיטי|2
+בית ענק ביער הכהה עם אילג׳רים|אחוזה/woodland mansion/מנשן/אחוזת יער|2
+מבנה ענק מתחת למים עם גרדיאנים|מקדש ים/ocean monument/מקדש תת ימי/מונומנט|2
+מנהרות עם מסילות, קורות עץ ועכבישי מערה|מכרה נטוש/mineshaft/מכרה|2
+עיר אבן בדיפ דארק עם פורטל מסתורי|עיר עתיקה/ancient city/אנשנט סיטי|2
+מגדל עץ של שודדים עם קשתות צולבות|מאחז שודדים/pillager outpost/מגדל שודדים/אאוטפוסט|2
+חדר קטן במערה עם ספאונר ותיבות|צינוק/dungeon/דאנג׳ן|2
+בקתה על כלונסאות בתוך ביצה|בקתת מכשפה/witch hut/בית מכשפה|2
+מקדש מאבן מכוסה טחב בג׳ונגל עם מלכודות חצים|מקדש ג׳ונגל/jungle temple|2
+פורטל נתר שבור עם בלוקי זהב ותיבה לידו|פורטל הרוס/ruined portal/פורטל שבור|2
+בית שלג קטן שלפעמים יש לו מרתף סודי|איגלו/igloo|2
+תיבה קבורה בחוף שמוצאים בעזרת מפה|אוצר קבור/buried treasure/אוצר|2
+מתחת לאדמה, עם ספאונרים של ניסיון ויצור רוח בשם בריז|חדרי ניסיון/trial chambers/טרייל צ׳יימברס|3
+חורבות אבן מתחת למים עם טבועים|חורבות ים/ocean ruins/חורבות תת ימיות|3
+חורבות קבורות שחופרים בהן במברשת ומוצאים חרסים|חורבות שביל/trail ruins/שרידי שביל|3`},
+{id:'blocks',g:'בנייה ורדסטון',name:'בלוקים',q:'איזה בלוק?',how:'מופיע תיאור של בלוק. אומרים איך קוראים לו.',items:`
+בלוק סגול-שחור שנוצר כשמים פוגשים לבה|אובסידיאן/obsidian|1
+אי אפשר לשבור אותו במצב הישרדות, והוא בתחתית העולם|בדרוק/bedrock/סלע יסוד|1
+בלוק אדום שמתפוצץ אחרי שמדליקים אותו|טי אן טי/tnt/טיאנטי/דינמיט|1
+שקוף, ומכינים אותו מחול בכבשן|זכוכית/glass|1
+נופל אם אין מתחתיו כלום, ויש הרבה ממנו במדבר|חול/sand/חצץ/gravel|1
+מכינים עליו מתכונים ברשת של 3 על 3|שולחן עבודה/קראפטינג טייבל/crafting table/שולחן יצירה|1
+מתיכים ומבשלים בו בעזרת דלק|כבשן/תנור/furnace/פרנס|1
+שומרים בו פריטים, ואפשר לחבר שניים לגדול|תיבה/צ׳סט/chest/ארגז|1
+מכשפים בו ציוד בעזרת לאפיס|שולחן כישוף/אנצ׳נטינג טייבל/enchanting table/שולחן קסמים|1
+עפרה עם נקודות תכלת שנמצאת עמוק מתחת לאדמה|עפרת יהלום/יהלום/diamond ore/diamond/דיימונד|1
+אבן אדומה של הנתר שבוערת לנצח אם מדליקים אותה|נתרק/netherrack/נתר ראק|2
+מאט את מי שהולך עליו, ונראים בו פרצופים|חול נשמות/soul sand/סול סנד|2
+ירוק וקפיצי, ומונע נזק מנפילה|בלוק סליים/slime block/סליים|2
+מאיר בצבע זהוב ותלוי על תקרת הנתר|גלוסטון/glowstone/גלו סטון|2
+מתקנים בו כלים ומשנים להם שם|סדן/anvil/אנביל|2
+שמים אותו סביב שולחן הכישוף כדי לקבל כישופים חזקים יותר|כוננית ספרים/ספרייה/bookshelf/מדף ספרים|2
+כתום-שחור, פוגע במי שעומד עליו ויוצר בועות במים|בלוק מאגמה/מאגמה/magma block/magma|2
+חלקלק מאוד, וסירות טסות עליו|קרח/ice/קרח כחול/blue ice/packed ice|2
+נמצא רק בנתר, ומפיקים ממנו נת׳רייט|אנשנט דבריס/ancient debris/שברים עתיקים|2
+מאיר מתחת למים, ונמצא במקדש התת-ימי|סי לנטרן/sea lantern/פנס ים|3
+דביק, מאט נפילה ומונע קפיצה, ומכינים אותו מבקבוקי דבש|בלוק דבש/honey block/דבש|3
+טוענים אותו בגלוסטון כדי לקבוע נקודת הופעה בנתר|ריספון אנקור/respawn anchor/עוגן הופעה|3
+מושך אליו ברקים ומגן על הבית|כליא ברק/lightning rod/לייטנינג רוד/מוט ברק|3
+בלוק כחול-שחור שמתפשט בדיפ דארק כשיצורים מתים לידו|סקאלק/sculk/סקולק|3`},
+{id:'craft',g:'בנייה ורדסטון',name:'מתכונים',q:'מה מכינים?',how:'מופיעים החומרים של מתכון. אומרים מה יוצא ממנו.',items:`
+3 צמר ו-3 קרשים|מיטה/bed|1
+8 קובלסטון במעגל|כבשן/תנור/furnace|1
+8 קרשים במעגל|תיבה/צ׳סט/chest/ארגז|1
+4 קרשים בריבוע|שולחן עבודה/קראפטינג טייבל/crafting table|1
+פחם מעל מקל|לפיד/torch/טורץ׳|1
+3 חיטה בשורה|לחם/bread|1
+6 קרשים בשתי עמודות|דלת/door|1
+7 מקלות בצורת H|סולם/ladder|1
+3 מטילי ברזל בצורת V|דלי/bucket|1
+5 אבקות שריפה ו-4 חול בתבנית של משבצות|טי אן טי/tnt/טיאנטי|1
+3 מקלות ו-3 חוטים|קשת/bow|2
+פתית צור, מקל ונוצה|חץ/arrow/חיצים|2
+4 מטילי ברזל ורדסטון באמצע|מצפן/compass|2
+4 מטילי זהב ורדסטון באמצע|שעון/clock|2
+מטיל ברזל ופתית צור|מצית/flint and steel/פלינט אנד סטיל|2
+3 ספרים ו-6 קרשים|כוננית ספרים/bookshelf/ספרייה|2
+ספר, 2 יהלומים ו-4 אובסידיאן|שולחן כישוף/enchanting table/אנצ׳נטינג טייבל|2
+8 מטילי זהב סביב תפוח|תפוח זהב/golden apple/גולדן אפל|2
+5 קרשים בצורת U|סירה/boat/בוט|2
+6 קרשים ומקל|שלט/sign|2
+3 דליי חלב, 2 סוכר, ביצה ו-3 חיטה|עוגה/cake|2
+5 מטילים: שורה של 3 ומטיל מתחת לכל קצה|קסדה/helmet/כובע|2
+3 בלוקי ברזל ו-4 מטילי ברזל|סדן/anvil|3
+5 מטילי ברזל ותיבה|הופר/hopper/משפך|3
+3 קרשים, 4 קובלסטון, מטיל ברזל ורדסטון|פיסטון/piston/בוכנה|3
+פיסטון וכדור סליים|פיסטון דביק/sticky piston|3
+7 קובלסטון, קשת ורדסטון|דיספנסר/dispenser/מתקן|3
+5 זכוכית, 3 אובסידיאן וכוכב נתר|ביקון/beacon/משואה|3`},
+{id:'red',g:'בנייה ורדסטון',name:'רדסטון',q:'מה הרכיב?',how:'מופיע תיאור של רכיב רדסטון. אומרים מה הוא.',items:`
+דוחף בלוקים קדימה|פיסטון/piston/בוכנה|1
+מתג שנשאר דלוק או כבוי|ידית/מנוף/lever/ליבר|1
+נותן אות קצר כשלוחצים עליו|כפתור/button/באטן|1
+נדלק כשעומדים או דורכים עליו|לוחית לחץ/pressure plate/פרשר פלייט|1
+מנורה שנדלקת כשמגיע אליה אות|מנורת רדסטון/redstone lamp/מנורה|1
+דוחף בלוק וגם מושך אותו בחזרה|פיסטון דביק/sticky piston/סטיקי פיסטון|2
+מחזק את האות ויכול לעכב אותו|ריפיטר/repeater/משחזר/מגבר|2
+מזהה שינוי בבלוק שמולו ושולח אות|אובזרבר/observer/צופה|2
+יורה חצים, שופך מים או מפעיל פריטים|דיספנסר/dispenser/מתקן|2
+פולט פריטים החוצה כמו שהם|דרופר/dropper/מפיל|2
+מעביר פריטים מתיבה לתיבה|הופר/hopper/משפך|2
+לפיד שהופך את האות: דלוק כשאין חשמל|לפיד רדסטון/redstone torch/רדסטון טורץ׳|2
+חיישן שמפעיל אות לפי אור השמש|חיישן אור יום/daylight detector/דייליט דטקטור|2
+מסילה שמאיצה עגלות|מסילה מונעת/powered rail/פאוורד ריל/מסילת כוח|2
+בלוק שתמיד פולט אות|בלוק רדסטון/redstone block|2
+בלוק שמשמיע צליל כשמגיע אליו אות|נוט בלוק/note block/בלוק תווים|2
+משווה בין אותות ויודע כמה פריטים יש בתיבה|קומפרטור/comparator/משווה|3
+חוט בין שני ווים שמפעיל מלכודת כשעוברים|חוט מלכודת/tripwire/טריפוויר|3
+חיישן שמזהה רעידות ורעשים|סקאלק סנסור/sculk sensor/חיישן סקאלק|3
+בלוק שנותן אות כשפוגעים בו עם חץ|מטרה/target/טרגט|3`},
+{id:'potions',g:'קסם וציוד',name:'שיקויים',q:'מה השיקוי?',how:'מופיע מרכיב שמוסיפים לשיקוי מגושם, או שאלה על מעמד השיקויים. אומרים מה יוצא או מה צריך.',items:`
+סוכר|מהירות/swiftness/speed/ספיד|1
+גזר זהב|ראיית לילה/night vision/נייט ויז׳ן|1
+מה מוסיפים לשיקוי כדי שאפשר יהיה לזרוק אותו?|אבק שריפה/gunpowder/גאנפאודר|1
+מה מוסיפים לשיקוי כדי שיחזיק יותר זמן?|רדסטון/redstone/אבקת רדסטון|1
+מה שותים כדי לבטל את כל האפקטים?|חלב/milk/דלי חלב|1
+קרם מאגמה|עמידות לאש/fire resistance/חסינות לאש/פייר רזיסטנס|2
+עין עכביש|רעל/poison/פויזן|2
+פרוסת אבטיח נוצצת|ריפוי/healing/instant health/בריאות/הילינג|2
+דמעת גאסט|התחדשות/regeneration/רגנרציה/ריג׳ן|2
+אבקת בלייז|כוח/strength/סטרנגת׳|2
+פאפרפיש|נשימה מתחת למים/water breathing/נשימה במים|2
+רגל ארנב|קפיצה/leaping/jump/ג׳אמפ|2
+מה מוסיפים לשיקוי כדי שיהיה ברמה 2?|גלוסטון/glowstone/אבקת גלוסטון|2
+מה שמים בבקבוק מים כדי לקבל שיקוי מגושם?|יבלת נתר/nether wart/נתר וורט|2
+מה הדלק של מעמד השיקויים?|אבקת בלייז/blaze powder/בלייז|2
+קרום פאנטום|נפילה איטית/slow falling/סלואו פולינג|3
+שריון צב|מאסטר הצב/turtle master/צב|3
+עין עכביש מותססת + ראיית לילה|היעלמות/אי נראות/invisibility/בלתי נראה|3
+עין עכביש מותססת + ריפוי|נזק/harming/instant damage/פגיעה|3
+עין עכביש מותססת + מהירות|איטיות/slowness/סלואונס|3
+עין עכביש מותססת לבד, בבקבוק מים|חולשה/weakness|3
+מה מוסיפים לשיקוי זריקה כדי שישאיר ענן באוויר?|נשימת דרקון/dragon breath/דרגון ברת׳|3`},
+{id:'ench',g:'קסם וציוד',name:'כישופים',q:'איזה כישוף?',how:'מופיע מה הכישוף עושה. אומרים את השם שלו, בעברית או באנגלית.',items:`
+כורים בלוקים מהר יותר|יעילות/efficiency/אפישנסי|1
+מגדיל את הנזק של החרב|חדות/sharpness/שארפנס|1
+הכלי נשבר הרבה יותר לאט|עמידות/unbreaking/אנבריקינג|1
+שומר על הבלוק כמו שהוא, למשל זכוכית או עפרה|מגע משי/silk touch/סילק טאץ׳|1
+יותר יהלומים מכל עפרה|מזל/fortune/פורצ׳ן|1
+מתקן את הפריט בעזרת נקודות ניסיון|תיקון/mending/מנדינג|1
+מקטין את רוב סוגי הנזק כשהוא על השריון|הגנה/protection/פרוטקשן|1
+חצים בלי סוף לקשת|אינסוף/infinity/אינפיניטי|2
+החרב מדליקה את האויב באש|היבט האש/fire aspect/פייר אספקט|2
+הודף אויבים אחורה|הדיפה/knockback/נוקבק|2
+הופך מים לקרח מתחת לרגליים|הולך הכפור/frost walker/פרוסט ווקר|2
+נושמים יותר זמן מתחת למים|נשימה/respiration/רספירציה|2
+הקלשון חוזר אליך אחרי שזורקים אותו|נאמנות/loyalty/לויאלטי|2
+פוגע חזק יותר בזומבים ובשלדים|smite/סמייט|2
+מקטין נזק מנפילה|נפילת נוצה/feather falling/פד׳ר פולינג/פת׳ר פולינג|2
+הקשת יורה חצים בוערים|להבה/flame/פליים|2
+מגדיל את הנזק של הקשת|כוח/power/פאוור|2
+הקשת הצולבת יורה 3 חצים בבת אחת|ירי מרובה/multishot/מולטישוט|2
+פוגע בחזרה במי שתוקף אותך|קוצים/thorns/ת׳ורנס|2
+הולכים מהר יותר מתחת למים|depth strider/דפת׳ סטריידר|3
+כורים מהר מתחת למים כשהוא על הקסדה|aqua affinity/אקווה אפיניטי|3
+הקלשון מעיף אותך קדימה כשיורד גשם|riptide/ריפטייד|3
+הקלשון מזמן ברק בזמן סופה|channeling/צ׳אנלינג|3
+פוגע חזק יותר בעכבישים|bane of arthropods/ביין אוף ארת׳רופודס|3
+הפריט נעלם כשמתים|קללת ההיעלמות/curse of vanishing/ונישינג|3
+אי אפשר להוריד את השריון|קללת הכבילה/curse of binding/ביינדינג|3
+דגים נתפסים מהר יותר|פיתיון/lure/לור|3
+יותר אוצרות בדיג|מזל הים/luck of the sea/לאק אוף דה סי|3
+הולכים מהר על חול נשמות|soul speed/סול ספיד|3`},
+{id:'items',g:'קסם וציוד',name:'פריטים',q:'מה הפריט?',how:'מופיע תיאור של פריט. אומרים מה הוא.',items:`
+כנפיים שמאפשרות לרחף, ונמצאות בעיר האנד|אליטרה/elytra|1
+מציל אותך מהמוות אם מחזיקים אותו ביד|טוטם/totem/totem of undying|1
+זורקים אותה ומשתגרים למקום שבו נחתה|פנינת אנדר/אנדר פרל/ender pearl/פרל|1
+חוסם מכות וחצים כשמחזיקים אותו ביד השנייה|מגן/shield/שילד|1
+החומר הכי חזק במשחק, משדרגים בו ציוד יהלום|נת׳רייט/netherite/נתרייט|1
+אבן ירוקה שמשמשת כמטבע מול כפריים|אמרלד/emerald/אזמרגד/ברקת|1
+נופל מקריפרים ומשמש להכנת טי אן טי|אבק שריפה/gunpowder/גאנפאודר|1
+נופל מעכבישים ומשמש להכנת קשת|חוט/string/סטרינג|1
+גוזזים בהן כבשים|מספריים/shears/שירס|1
+מכינים בו אדמה חרושה לחקלאות|מעדר/hoe|1
+זורקים אותה והיא מראה את הכיוון למבצר|עין אנדר/eye of ender/אנדר איי|2
+נופל מבלייזים ומשמש למעמד שיקויים|מוט בלייז/blaze rod/בלייז רוד|2
+קלשון שזורקים, נופל לפעמים מזומבים טבועים|קלשון/טריידנט/trident|2
+קושרים בו חיות ומושכים אותן אחריך|רצועה/lead/ליד/חבל|2
+נשארת על הפורטל אחרי שהורגים את הדרקון|ביצת דרקון/dragon egg/דרגון אג|2
+נופל מהוית׳ר ומשמש להכנת ביקון|כוכב נתר/nether star/נתר סטאר|2
+מסתכלים דרכה כדי לראות למרחק|משקפת/spyglass/ספייגלאס|2
+מצביע תמיד לנקודת ההופעה של העולם|מצפן/compass/קומפס|2
+מכינים ממנו לבנים בכבשן, ונמצא בקרקעית אגמים|חימר/clay/קליי|2
+מכניסים אותו לג׳וקבוקס כדי לשמוע שיר|דיסק/תקליט/music disc/disc|2
+נשק שמכה חזק יותר ככל שנופלים מגובה רב יותר|מייס/mace/אלה|3
+פותח כספות בחדרי הניסיון|מפתח ניסיון/trial key/מפתח|3
+קונכייה שממנה מכינים קונדואיט|קונכיית נאוטילוס/nautilus shell/נאוטילוס|3
+כותבים בו טקסט ושומרים אותו|ספר ונוצה/book and quill/ספר כתיבה|3`},
+{id:'nums',g:'חשיבה',name:'מספרים',q:'כמה?',how:'מופיעה שאלה על מספר במשחק. אומרים את המספר.',items:`
+כמה בלוקים נכנסים בערימה מלאה?|64/שישים וארבע/שישים וארבעה|1
+כמה לבבות יש לשחקן?|10/עשר/עשרה|1
+כמה משבצות יש בפס הכלים בתחתית המסך?|9/תשע/תשעה|1
+כמה מטילי ברזל צריך לבלוק ברזל?|9/תשע/תשעה|1
+כמה חלקים יש בסט שריון מלא?|4/ארבע/ארבעה|1
+כמה קרשים יוצאים מבול עץ אחד?|4/ארבע/ארבעה|1
+כמה ביצים נכנסות בערימה אחת?|16/שש עשרה/שישה עשר/שש עשר|2
+כמה פנינות אנדר נכנסות בערימה אחת?|16/שש עשרה/שישה עשר/שש עשר|2
+כמה מקומות יש בתיבה רגילה?|27/עשרים ושבע/עשרים ושבעה|2
+כמה מקומות יש בתיבה כפולה?|54/חמישים וארבע/חמישים וארבעה|2
+כמה בלוקים יש בצ׳אנק לאורך ולרוחב?|16/שש עשרה/שישה עשר|2
+כמה דקות אמיתיות נמשך יום שלם במשחק, יום ולילה?|20/עשרים|2
+כמה עיני אנדר צריך כדי למלא פורטל אנד?|12/שתים עשרה/שתיים עשרה/שנים עשר|2
+כמה אובסידיאן צריך לפורטל נתר בלי הפינות?|10/עשר/עשרה|2
+כמה בלוקים בעולם הרגיל שווה בלוק אחד בנתר?|8/שמונה|2
+כמה כונניות ספרים צריך כדי לכשף ברמה 30?|15/חמש עשרה/חמישה עשר|2
+מה הרמה הגבוהה ביותר בשולחן הכישוף?|30/שלושים|2
+כמה מטילי זהב צריך כדי להכין תפוח זהב?|8/שמונה|2
+כמה בלוקי ברזל צריך כדי לבנות גולם ברזל?|4/ארבע/ארבעה|2
+כמה גולגולות של שלד וית׳ר צריך כדי לזמן את הוית׳ר?|3/שלוש/שלושה|2
+מה הרמה הכי גבוהה של כישוף חדות?|5/חמש/חמישה|2
+כמה בלוקים של חול נשמות צריך כדי לזמן את הוית׳ר?|4/ארבע/ארבעה|3
+כמה לילות בלי שינה עד שמתחילים להופיע פאנטומים?|3/שלוש/שלושה|3
+כמה נקודות חיים יש לגולם ברזל?|100/מאה|3`},
+{id:'cmds',g:'חשיבה',name:'פקודות',q:'איזו פקודה?',how:'מופיע מה הפקודה עושה. אומרים את שם הפקודה, בלי הלוכסן.',items:`
+משנה מצב משחק, למשל לקריאייטיב|gamemode/גיים מוד/גיימוד/gm|1
+משגרת שחקן למקום אחר|tp/teleport/טלפורט/טי פי|1
+נותנת פריטים לשחקן|give/גיב|1
+משנה את השעה ביום|time/טיים|1
+משנה את מזג האוויר|weather/ווד׳ר/וות׳ר/וודר|1
+מזמנת יצור|summon/סאמון|2
+הורגת יצורים או שחקנים|kill/קיל|2
+נותנת אפקט כמו מהירות או ראיית לילה|effect/אפקט|2
+מראה את הסיד של העולם|seed/סיד|2
+משנה את רמת הקושי|difficulty/דיפיקלטי|2
+ממלאת אזור שלם בבלוקים|fill/פיל|2
+מוצאת את המבנה הקרוב ביותר|locate/לוקייט|2
+משנה כללים כמו שמירת חפצים אחרי מוות|gamerule/גיים רול/גיימרול|2
+מכשפת את הפריט שביד|enchant/אנצ׳נט|2
+מוסיפה נקודות ניסיון|xp/experience/אקס פי/אקספי/אקספיריאנס|2
+מרוקנת את האינבנטורי|clear/קליר|2
+קובעת איפה תופיעו אחרי מוות|spawnpoint/ספאון פוינט|2
+שמה בלוק אחד במקום מסוים|setblock/סט בלוק|3
+מעתיקה אזור של בלוקים למקום אחר|clone/קלון|3
+שולחת הודעה פרטית לשחקן|msg/tell/w/whisper/מסג׳/טל|3
+מציגה כיתוב גדול באמצע המסך|title/טייטל|3
+מריצה פקודה מנקודת המבט של יצור אחר|execute/אקזקיוט/אקסקיוט|3
+מציגה מי מחובר לשרת|list/ליסט|3`},
+{id:'scr',g:'חשיבה',name:'מילים מבולבלות',q:'סדרו את האותיות',how:'מופיעות אותיות באנגלית של מילה ממיינקראפט. אומרים את המילה, באנגלית או בעברית.',items:''}
+];
+const SCR='CREEPER/קריפר,ZOMBIE/זומבי,DIAMOND/יהלום/דיימונד,ENDERMAN/אנדרמן,PICKAXE/מכוש/פיקאקס,OBSIDIAN/אובסידיאן,NETHER/נתר,REDSTONE/רדסטון,VILLAGER/כפרי/וילג׳ר,SKELETON/שלד/סקלטון,EMERALD/אמרלד,TORCH/לפיד/טורץ׳,FURNACE/כבשן/פרנס,ELYTRA/אליטרה,BEACON/ביקון,PISTON/פיסטון,TRIDENT/טריידנט,SHIELD/מגן/שילד,GOLEM/גולם,WITHER/וית׳ר,PORTAL/פורטל,SPIDER/עכביש/ספיידר,BUCKET/דלי/באקט,ANVIL/סדן/אנביל,CHEST/תיבה/צ׳סט,BEDROCK/בדרוק,LAVA/לבה/לאבה,SLIME/סליים,GHAST/גאסט,WARDEN/וורדן,COBBLESTONE/קובלסטון,CRAFTING/קראפטינג,ENCHANT/אנצ׳נט,BIOME/ביום/ביומה,SAPLING/שתיל/סאפלינג,SWORD/חרב/סורד,ARROW/חץ/ארו,PORKCHOP/צלע חזיר/פורקצ׳ופ'.split(',');
+const EXAMPLES={mobs:['ירוק ושקט, ומתפוצץ ליד שחקנים','קריפר'],biomes:['חול, קקטוסים ומקדשים','מדבר'],structs:['בתים, שדות וסוחרים','כפר'],blocks:['שקוף ומכינים אותו מחול','זכוכית'],craft:['3 חיטה בשורה','לחם'],red:['דוחף בלוקים קדימה','פיסטון'],potions:['סוכר','מהירות'],ench:['כורים בלוקים מהר יותר','יעילות'],items:['כנפיים שמאפשרות לרחף','אליטרה'],nums:['כמה לבבות יש לשחקן?','10'],cmds:['משגרת שחקן למקום אחר','tp'],scr:['P O T R A L','portal']};
+let kk=0;
+for(const c of CATS){
+ if(c.id==='scr'){c.items=SCR.map(s=>{const p=s.split('/');return {k:kk++,w:p[0],a:p,d:p[0].length<=5?1:p[0].length<=7?2:3}})}
+ else c.items=c.items.trim().split('\n').map(l=>{const [q,a,d]=l.split('|');return {k:kk++,q:q.trim(),a:a.split('/'),d:+d}});
+ c.ex=EXAMPLES[c.id];
+}
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const COLORS=['#f2efe4','#f08a24','#3cb44b','#2f7de1','#d63c33','#e8b631','#5b6b7c','#b8d53a','#8a5a33','#7cc4e8','#27356e','#e06a9a'];
+const HATS=[['none','בלי כלום'],['top','מגבעת'],['phones','אוזניות'],['beanie','כובע גרב'],['cap','מצחייה'],['bow','פפיון']];
+const BOTNAMES=['פיקסל','רדסטון רון','מאיה מיינר','תמר TNT','עידו אנדר','שירה שלג','יואב יהלום','ליה לבה','אורי אובסידיאן','גיל גולם','ענבר אמרלד','נדב נתר','טל לפיד','מיכל מכרה','בן ביום','עומר אובזרבר','הילה הופר','רועי רכבת','נועה בונה','דור דרגון','שקד סליים','איתי אליטרה','יעל יער','אלון אלמוג','קובי קובלסטון'];
+const BOT={easy:{p:.55,t:[2.8,6.5]},normal:{p:.74,t:[1.8,4.6]},hard:{p:.88,t:[1.1,3.2]}};
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('blok_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('blok_'+k,JSON.stringify(v))}catch(e){}}};
+const show=(id,on=true)=>$(id).classList.toggle('hide',!on);
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const norm=s=>String(s).toLowerCase().replace(/[֑-ׇ]/g,'').replace(/[׳״'"`’‘]/g,'').replace(/[ךםןףץ]/g,c=>FIN[c]).replace(/[.,!?;:()\-_/\\+]/g,' ').replace(/\s+/g,' ').trim();
+const sq=s=>s.replace(/([^\d])\1+/g,'$1');
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function variants(t){const v=[t];if(/^[הושלבמכ]/.test(t)&&t.length>3)v.push(t.slice(1));if(/^(וה|שה|לה|מה|בה|כש)/.test(t)&&t.length>4)v.push(t.slice(2));return v}
+function isMatch(text,aliases){
+ const t=norm(text);if(!t)return false;const tk=t.split(' ');const cands=new Set();
+ for(let i=0;i<tk.length;i++)for(let n=1;n<=3&&i+n<=tk.length;n++){const j=tk.slice(i,i+n);for(const f of variants(j[0]))cands.add(sq([f,...j.slice(1)].join('')))}
+ const full=sq(tk.join(''));
+ for(const a of aliases){const A=sq(norm(a).replace(/ /g,''));if(!A)continue;
+  if(cands.has(A))return true;
+  if(A.length>=4&&!/^\d+$/.test(A)&&full.includes(A))return true;
+  const tol=A.length>=9?2:A.length>=5?1:0;
+  if(tol)for(const c of cands)if(Math.abs(c.length-A.length)<=tol&&lev(c,A)<=tol)return true}
+ return false}
+const isSkip=t=>/(^| )(דלג|תדלג|דלגי|דילוג|סקיפ|skip|pass|פאס)( |$)/.test(norm(t));
+function scramble(w){let s=w;for(let i=0;i<12&&s===w;i++)s=shuffle(w.split('')).join('');return s.split('').join(' ')}
+/* ================= SOUND ================= */
+let AC=null;
+function beep(f,d=.12,type='square',v=.05,at=0){if(!S.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const SFX={ok(){beep(660,.1);beep(990,.16,'square',.05,.09)},bad(){beep(150,.25,'sawtooth',.04)},tick(){beep(1250,.04,'square',.025)},skip(){beep(330,.15,'triangle',.07)},draw(){beep(880,.03,'square',.03)},win(){[523,659,784,1047].forEach((f,i)=>beep(f,.22,'square',.05,i*.12))},lose(){[392,330,262].forEach((f,i)=>beep(f,.25,'triangle',.07,i*.15))},go(){beep(520,.08);beep(780,.12,'square',.05,.1)}};
+
+/* ================= VOICE ================= */
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+const Voice={d:null,sr:null,on:false,want:false,denied:false,base:'',raw:'',fns:new Set(),
+ init(){try{if(window.claude&&window.claude.use)window.claude.use('dictation').then(d=>{if(!d)return;this.d=d;d.onPartial(e=>this.got(e.text,false));d.onFinal(e=>this.got(e.text,true));d.onState(e=>{this.on=e.state==='listening';this.ui()})}).catch(()=>{})}catch(e){}},
+ avail(){return !!(this.d||SRC)},
+ toggle(){
+  if(this.on){this.want=false;if(this.d)this.d.stop().catch(()=>{});else if(this.sr)try{this.sr.stop()}catch(e){};this.on=false;this.ui();return}
+  if(this.d){this.d.start().then(()=>{}).catch(err=>{const r=String(err&&(err.code||err.message||err));if(r.includes('not_granted')){this.denied=true}this.on=false;this.ui(this.denied?'המיקרופון חסום. אפשר לשחק בהקלדה.':'')});this.on=true;this.ui();return}
+  if(SRC){if(!this.sr){const r=new SRC();r.lang='he-IL';r.continuous=true;r.interimResults=true;
+    r.onresult=e=>{const x=e.results[e.results.length-1];this.got(x[0].transcript,x.isFinal)};
+    r.onend=()=>{if(this.want){try{r.start()}catch(e){}}else{this.on=false;this.ui()}};
+    r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){this.want=false;this.denied=true;this.on=false;this.ui('אין גישה למיקרופון כאן. אפשר לשחק בהקלדה.')}};this.sr=r}
+   try{this.sr.start()}catch(e){}this.want=true;this.on=true;this.ui();return}
+  this.ui('בדפדפן הזה אין זיהוי קולי. כותבים את התשובה ולוחצים Enter.')},
+ got(text,fin){this.raw=text;let t=text;if(this.base){if(t.startsWith(this.base))t=t.slice(this.base.length);else this.base=''}
+  $('#micHeard').textContent=text||'…';$('#heard').textContent=t.trim()?'שמענו: '+t:'';
+  for(const f of this.fns)f(t,fin);if(fin)this.base=''},
+ consume(){this.base=this.raw},
+ ui(note){for(const b of ['#micB','#micTop','#micTestToggle']){const el=$(b);el.classList.toggle('on',this.on);el.classList.toggle('den',this.denied);el.setAttribute('aria-pressed',this.on)}
+  if(note){$('#micNote').textContent=note;$('#heard').textContent=note}}
+};
+
+/* ================= FIREWORKS ================= */
+const FX={c:$('#fx'),p:[],run:false,
+ burst(x,y){const col=pick(['#f6c343','#62b443','#4f8cff','#ff5a4f','#ffffff','#e06a9a']);for(let i=0;i<80;i++){const a=Math.random()*6.283,s=rnd(1.5,6.5);this.p.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:col})}if(!this.run){this.run=true;requestAnimationFrame(()=>this.tick())}},
+ tick(){const c=this.c,x=c.getContext('2d');if(c.width!==innerWidth){c.width=innerWidth;c.height=innerHeight}x.clearRect(0,0,c.width,c.height);
+  this.p=this.p.filter(q=>q.l>0);for(const q of this.p){q.x+=q.vx;q.y+=q.vy;q.vy+=.07;q.vx*=.985;q.l-=.012;x.globalAlpha=Math.max(0,q.l);x.fillStyle=q.c;x.fillRect(q.x,q.y,4,4)}x.globalAlpha=1;
+  if(this.p.length)requestAnimationFrame(()=>this.tick());else{this.run=false;x.clearRect(0,0,c.width,c.height)}},
+ show(n=10){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++)setTimeout(()=>{this.burst(rnd(.15,.85)*innerWidth,rnd(.12,.5)*innerHeight);beep(rnd(200,400),.2,'triangle',.03)},i*380)}};
+
+
+/* ================= STATE ================= */
+const CI=Object.fromEntries(CATS.map((c,i)=>[c.id,i]));
+const ITEMS={};CATS.forEach((c,ci)=>c.items.forEach(it=>{it.ci=ci;ITEMS[it.k]=it}));
+const SEEN=new Set(store.get('seen',[]));
+const HATK=HATS.map(h=>h[0]);
+const ART_URL='https://claude.ai/artifact/VCiFjHeGb7FobtFG5vnkTi';
+const S={view:'landing',me:store.get('me',{name:'',color:COLORS[3],hat:'none',cat:null}),p2:store.get('p2',{name:'',color:COLORS[4],cat:null}),
+ set:Object.assign({size:3,clock:45,bot:'normal',qd:'normal',best:3,intro:true},store.get('set',{})),snd:store.get('snd',true),
+ tilePick:null,sentOk:null,standDone:new Set(),pendingCode:null,exitArm:0};
+const G={tok:0,ab:new Set()};const ABORT={abort:1};
+let ST=null,RECV=performance.now();
+const H={pend:null,b:null,fast:false,mem:new Map(),seen:{},iv:null,dl:{},introSkip:null,flN:0,banN:0};
+const NET={kind:'off',isHost:true,code:null,myKey:'H',ns:null,nsP:null,nr:null,peer:null,conns:new Map(),conn:null,acts:[],seq:0,hostPeer:null,lastV:-1,found:false};
+let MYKEYS=new Set(['H']);
+const PEER_OPTS=window.BLOK_PEER_OPTS||{};
+function hw(ms){const tok=G.tok;return new Promise((res,rej)=>{const f=()=>{clearTimeout(t);rej(ABORT)};const t=setTimeout(()=>{G.ab.delete(f);tok===G.tok?res():rej(ABORT)},H.fast?ms*.3:ms);G.ab.add(f)})}
+function abortAll(){G.tok++;for(const f of [...G.ab])f();G.ab.clear();if(H.iv){clearInterval(H.iv);H.iv=null}H.b=null;H.pend=null;H.fast=false;H.introSkip=null}
+function toast(t,ms=2600){const el=$('#toast');el.textContent=t;show('#toast');clearTimeout(toast.t);toast.t=setTimeout(()=>show('#toast',false),ms)}
+const myProf=()=>({n:S.me.name,c:S.me.color,h:S.me.hat,k:S.me.cat!=null&&CI[S.me.cat]!=null?CI[S.me.cat]:null});
+function newState(code){return {v:0,gid:0,code,ph:'lobby',set:{m:'floor',n:0,ck:45,qd:'normal',cats:'pick',bots:1,bl:'normal',best:3,ex:[],intro:S.set.intro},
+ pl:[],g:{R:3,C:3,o:Array(9).fill(-1)},hl:[],ac:[],scr:['',''],m:'',u:'',ch:null,co:null,it:null,b:null,fin:0,end:null,st:[],pz:0,mem:[],fl:null,ban:null,kick:[],sc:null}}
+const mk=(id,o)=>Object.assign({id,a:1,w:0,s:0},o);
+function autoN(h,bots){let n=Math.ceil(Math.sqrt(Math.max(h,1)));n=Math.max(n,bots?3:2);return Math.min(5,n)}
+
+/* ================= 3D STUDIO ================= */
+const F3={},F={R:0,C:0,gid:null,fln:0,scrK:null,fin:null,pawns:new Map()};
+function ledTex(){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#08186a';x.fillRect(0,0,32,32);for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=Math.random()<.12?'#9fc0ff':'#2f64ff';x.globalAlpha=.35+Math.random()*.65;x.fillRect(i*8+2,j*8+2,4,4)}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+function init3D(){
+ if(!window.THREE)return false;
+ let r;try{r=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true});if(!r.getContext())return false}catch(e){return false}
+ const lite=Math.min(innerWidth,innerHeight)<600||/Mobi|Android/i.test(navigator.userAgent);
+ r.setPixelRatio(Math.min(devicePixelRatio,lite?1.5:2));
+ const sc=new THREE.Scene();sc.background=new THREE.Color(0x030718);sc.fog=new THREE.Fog(0x030718,30,90);
+ const cam=new THREE.PerspectiveCamera(42,1,.1,200);
+ const hemi=new THREE.HemisphereLight(0x9fb4ff,0x0a0f30,.65);sc.add(hemi);
+ const dir=new THREE.DirectionalLight(0xffffff,.95);dir.position.set(5,14,10);sc.add(dir);
+ const blue=new THREE.PointLight(0x3a6bff,1.8,45);blue.position.set(0,6,-6);sc.add(blue);
+ const warm=new THREE.PointLight(0xffb347,.7,30);warm.position.set(0,4,8);sc.add(warm);
+ const sp=[0,1].map(()=>{const s=new THREE.SpotLight(0xfff0c0,0,40,.28,.5,1);sc.add(s);sc.add(s.target);return s});
+ let refl=null;
+ if(!lite&&THREE.Reflector){try{refl=new THREE.Reflector(new THREE.PlaneGeometry(200,200),{textureWidth:Math.min(1024,innerWidth*.6),textureHeight:Math.min(1024,innerHeight*.6),color:0x8892b0});refl.rotation.x=-Math.PI/2;sc.add(refl)}catch(e){refl=null}}
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:0x050a26,roughness:.45,metalness:.3,transparent:!!refl,opacity:refl?.82:1}));ground.rotation.x=-Math.PI/2;ground.position.y=.004;sc.add(ground);
+ const scrC=document.createElement('canvas');scrC.width=1024;scrC.height=512;const scrT=new THREE.CanvasTexture(scrC);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(16,7.5),new THREE.MeshBasicMaterial({map:scrT}));sc.add(scr);
+ const frame=new THREE.Mesh(new THREE.BoxGeometry(16.8,8.3,.4),new THREE.MeshStandardMaterial({color:0x0b1440,metalness:.8,roughness:.3}));sc.add(frame);
+ const led=ledTex();led.repeat.set(4,22);
+ const pillars=[-1,1].map(s=>{const m=new THREE.Mesh(new THREE.BoxGeometry(2,11,.5),new THREE.MeshBasicMaterial({map:led,color:0xaabbff}));m.userData.s=s;sc.add(m);return m});
+ const goldM=new THREE.MeshBasicMaterial({color:0xffc63d});
+ const strip=new THREE.Mesh(new THREE.BoxGeometry(70,.08,.08),goldM);sc.add(strip);
+ const strip2=new THREE.Mesh(new THREE.BoxGeometry(70,.05,.05),goldM);sc.add(strip2);
+ // podium with three buzzers, like a TV host desk
+ const pod=new THREE.Group();const metal=new THREE.MeshStandardMaterial({color:0x101a50,metalness:.8,roughness:.3});
+ const top=new THREE.Mesh(new THREE.BoxGeometry(7.2,.36,1.5),new THREE.MeshStandardMaterial({color:0xd9a531,metalness:.7,roughness:.35}));top.position.y=.36;pod.add(top);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(7.4,.2,1.7),metal);base.position.y=.1;pod.add(base);
+ [-2.4,0,2.4].forEach((x,i)=>{const pk=new THREE.Mesh(new THREE.CylinderGeometry(.48,.52,.2,40),new THREE.MeshStandardMaterial({color:0x1a1f3a,metalness:.5,roughness:.4}));pk.position.set(x,.64,0);pod.add(pk);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.5,.045,12,48),new THREE.MeshBasicMaterial({color:i===1?0x4fa0ff:0xff9a2e}));ring.rotation.x=Math.PI/2;ring.position.set(x,.66,0);pod.add(ring);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.06,40),new THREE.MeshStandardMaterial({color:i===1?0x2a5cff:0xffb03a,emissive:i===1?0x0b2a90:0x7a3a00,roughness:.3}));cap.position.set(x,.77,0);pod.add(cap)});
+ sc.add(pod);
+ let comp=null,bloom=null;
+ if(!lite&&THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass){try{comp=new THREE.EffectComposer(r);comp.addPass(new THREE.RenderPass(sc,cam));bloom=new THREE.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.45,.8);comp.addPass(bloom)}catch(e){comp=null}}
+ Object.assign(F3,{r,sc,cam,hemi,dir,blue,warm,sp,scrC,scrT,scr,frame,pillars,strip,strip2,goldM,pod,comp,bloom,tiles:[],group:null});
+ addEventListener('resize',fit3D);
+ const ray=new THREE.Raycaster(),v=new THREE.Vector2();
+ $('#gl').addEventListener('pointerdown',e=>{if(!S.tilePick||!F3.tiles.length)return;const b=e.target.getBoundingClientRect();v.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(v,cam);const h=ray.intersectObjects(F3.tiles.map(t=>t.mesh));if(h.length){const V=ST||DEMO;const o=V.g.o[h[0].object.userData.i];if(o>=0)S.tilePick(o)}});
+ requestAnimationFrame(loop3D);return true}
+function fit3D(){if(!F3.r)return;const w=innerWidth,h=innerHeight;F3.r.setSize(w,h,false);if(F3.comp)F3.comp.setSize(w,h);F3.cam.aspect=w/h;
+ const R=F.R||3,C=F.C||3,W=C*2,D=R*2,asp=w/h;let k=Math.max(W,D*1.1)*.78+8;if(asp<1.35)k*=Math.pow(1.35/asp,.6);
+ F3.cam.position.set(0,k*.64,k*1.0+D*.2);F3.cam.lookAt(0,3,-D*.42);F3.cam.updateProjectionMatrix()}
+function layout3D(){const R=F.R,C=F.C,W=C*2,D=R*2,z=-(D/2+5.2);
+ F3.scr.position.set(0,5.9,z+.22);F3.frame.position.set(0,5.9,z);F3.scr.scale.setScalar(.92);F3.frame.scale.setScalar(.92);
+ F3.pillars.forEach(p=>p.position.set(p.userData.s*(Math.max(W/2,8.4)+2),5.5,z+.6));
+ F3.pod.position.set(0,0,-(D/2+2.1));
+ F3.strip.position.set(0,.05,-(D/2+3.2));F3.strip2.position.set(0,2.2,z+.5)}
+const PROF=[[0,0],[.46,0],[.47,.04],[.46,.1],[.38,.13],[.37,.18],[.27,.25],[.2,.38],[.165,.56],[.17,.62],[.28,.66],[.29,.7],[.2,.745],[.12,.77]];
+let PAWN_GEO=null;
+function makePawn(pl){
+ if(!PAWN_GEO)PAWN_GEO={body:new THREE.LatheGeometry(PROF.map(([x,y])=>new THREE.Vector2(x,y)),48),head:new THREE.SphereGeometry(.25,40,28),eye:new THREE.SphereGeometry(.038,14,10),ring:new THREE.TorusGeometry(.43,.03,12,56)};
+ const g=new THREE.Group(),M=(c,r=.28,m=.05)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+ const col=new THREE.Color(pl.c),mat=M(col);
+ const body=new THREE.Mesh(PAWN_GEO.body,mat);g.add(body);
+ const head=new THREE.Mesh(PAWN_GEO.head,mat);head.position.y=.98;g.add(head);
+ const ring=new THREE.Mesh(PAWN_GEO.ring,new THREE.MeshStandardMaterial({color:0xffc63d,metalness:.9,roughness:.25}));ring.rotation.x=Math.PI/2;ring.position.y=.05;g.add(ring);
+ const em=M(0x111111,.2);[-1,1].forEach(s=>{const e=new THREE.Mesh(PAWN_GEO.eye,em);e.position.set(s*.085,1.01,.225);g.add(e)});
+ const add=(geo,m,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;g.add(o);return o};
+ const k=M(0x151515,.35),rd=M(0xd23a2f,.35);
+ if(pl.h==='top'){add(new THREE.CylinderGeometry(.33,.33,.03,40),k,0,1.2,0);add(new THREE.CylinderGeometry(.19,.2,.34,40),k,0,1.38,0);add(new THREE.CylinderGeometry(.205,.205,.06,40),rd,0,1.25,0)}
+ if(pl.h==='phones'){add(new THREE.TorusGeometry(.27,.035,10,32,Math.PI),M(0x222222),0,.98,0);[-1,1].forEach(s=>add(new THREE.CylinderGeometry(.09,.09,.09,24),rd,s*.27,.96,0,0,Math.PI/2))}
+ if(pl.h==='beanie'){const b=M(0x2e86de,.6);add(new THREE.SphereGeometry(.262,32,16,0,Math.PI*2,0,Math.PI/2),b,0,1.0,0);add(new THREE.TorusGeometry(.255,.045,10,40),b,0,1.02,0,Math.PI/2);add(new THREE.SphereGeometry(.075,16,12),M(0xffffff,.8),0,1.28,0)}
+ if(pl.h==='cap'){const c=M(0xe67e22,.5);add(new THREE.SphereGeometry(.262,32,16,0,Math.PI*2,0,Math.PI/2),c,0,1.02,0);const vz=add(new THREE.CylinderGeometry(.22,.22,.025,24,1,false,0,Math.PI),c,0,1.04,.12);vz.rotation.y=Math.PI/2}
+ if(pl.h==='bow'){[-1,1].forEach(s=>add(new THREE.ConeGeometry(.08,.16,16),rd,s*.08,.76,.22,0,s*Math.PI/2))}
+ g.scale.setScalar(.95);g.userData={ph:Math.random()*6,active:false,dying:false,dy:0};return g}
+function tilePos(i){const R=F.R,C=F.C,r=Math.floor(i/C),c=i%C;return [(c-(C-1)/2)*2,(r-(R-1)/2)*2]}
+function wrap(x,t,max){const w=t.split(' '),L=[];let cur='';for(const s of w){const n=cur?cur+' '+s:s;if(x.measureText(n).width>max&&cur){L.push(cur);cur=s}else cur=n}if(cur)L.push(cur);return L}
+function paintTile(cv,pl,hl){const x=cv.getContext('2d'),W=256;x.direction='rtl';x.textAlign='center';
+ const base=pl?pl.c:'#1d3fbf';x.fillStyle=base;x.fillRect(0,0,W,W);
+ let sd=(pl?pl.id+1:77)*97+3;const rr=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+ for(let gy=0;gy<8;gy++)for(let gx=0;gx<8;gx++){const v=rr();x.fillStyle=v<.5?`rgba(0,0,0,${v*.3})`:`rgba(255,255,255,${(v-.5)*.2})`;x.fillRect(gx*32,gy*32,32,32)}
+ const gr=x.createLinearGradient(0,0,0,W);gr.addColorStop(0,'rgba(10,22,90,.35)');gr.addColorStop(1,'rgba(4,10,50,.7)');x.fillStyle=gr;x.fillRect(0,0,W,W);
+ const lw=hl?18:8;x.lineWidth=lw;x.strokeStyle=hl?'#ffd34d':'rgba(255,255,255,.28)';x.strokeRect(lw/2,lw/2,W-lw,W-lw);
+ x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=6;
+ const cat=pl&&pl.k>=0?CATS[pl.k]:null;x.font='400 36px "Secular One",Rubik,sans-serif';
+ const L=wrap(x,pl?(cat?cat.name:'הגרלה'):'פנוי',204).slice(0,2);L.forEach((l,j)=>x.fillText(l,W/2,(L.length>1?150:176)+j*40));
+ if(pl){x.font='500 24px Rubik,sans-serif';x.fillStyle='#ffe9a8';x.fillText(String(pl.n).slice(0,14),W/2,232)}x.shadowBlur=0}
+function build3D(){
+ if(F3.group){F3.sc.remove(F3.group);F3.group.traverse(o=>{if(o.geometry&&!Object.values(PAWN_GEO||{}).includes(o.geometry))o.geometry.dispose();if(o.material){[].concat(o.material).forEach(m=>{if(m.map)m.map.dispose();m.dispose()})}})}
+ const g=new THREE.Group();F3.group=g;F3.sc.add(g);F3.tiles=[];F.pawns=new Map();
+ const R=F.R,C=F.C,W=C*2,D=R*2;
+ const base=new THREE.Mesh(new THREE.BoxGeometry(W+.7,.3,D+.7),new THREE.MeshStandardMaterial({color:0x0a1240,metalness:.7,roughness:.35}));base.position.y=.15;g.add(base);
+ [[W+1,.12,.14,0,-(D/2+.38)],[W+1,.12,.14,0,D/2+.38],[.14,.12,D+.9,-(W/2+.38),0],[.14,.12,D+.9,W/2+.38,0]].forEach(([w,h,d,x,z])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),F3.goldM);m.position.set(x,.33,z);g.add(m)});
+ for(let i=0;i<R*C;i++){const cv=document.createElement('canvas');cv.width=cv.height=256;const tex=new THREE.CanvasTexture(cv);tex.anisotropy=4;
+  const side=new THREE.MeshStandardMaterial({color:0x1a2a80,roughness:.35,metalness:.4});const top=new THREE.MeshBasicMaterial({map:tex});
+  const m=new THREE.Mesh(new THREE.BoxGeometry(1.9,.2,1.9),[side,side,top,side,side,side]);const [x,z]=tilePos(i);m.position.set(x,.4,z);m.userData.i=i;g.add(m);
+  F3.tiles.push({mesh:m,cv,tex,side,key:'',hl:false,flash:0})}
+ layout3D();fit3D()}
+function loop3D(t){requestAnimationFrame(loop3D);const s=t/1000;
+ for(const [id,o] of F.pawns){const p=o.obj,u=p.userData;let y=.5;if(u.active)y+=Math.abs(Math.sin(s*5))*.35;else y+=Math.sin(s*1.6+u.ph)*.03;
+  if(u.dying){u.dy+=.015;y-=u.dy;p.scale.multiplyScalar(.95);if(p.scale.x<.04){F3.group.remove(p);F.pawns.delete(id);continue}}
+  p.position.y=y;p.rotation.y=u.active?Math.sin(s*3)*.35:0}
+ for(const tl of F3.tiles){tl.mesh.position.y=.4+(tl.hl?(Math.sin(s*6)*.5+.5)*.12:0)+tl.flash*.3;if(tl.flash>0)tl.flash=Math.max(0,tl.flash-.035)}
+ if(F3.comp)F3.comp.render();else F3.r.render(F3.sc,F3.cam)}
+
+/* ================= FLOOR (renders ST or the lobby demo) ================= */
+const DEMO={gid:-1,g:{R:3,C:3,o:[0,1,2,3,4,5,6,7,8]},pl:[],hl:[],ac:[],fin:0,scr:['',''],fl:null};
+(()=>{const n=shuffle(BOTNAMES),c=shuffle(COLORS),k=shuffle(CATS.map((_,i)=>i));DEMO.pl=[...Array(9).keys()].map(i=>mk(i,{n:n[i],c:c[i],h:HATK[i%6],k:k[i],hm:i}))})();
+const Floor={
+ sync(){const V=ST||DEMO,{R,C}=V.g;
+  if(R!==F.R||C!==F.C||V.gid!==F.gid){F.R=R;F.C=C;F.gid=V.gid;F.fin=null;if(F3.r)build3D();else{const fg=$('#flatGrid');fg.style.gridTemplateColumns=`repeat(${C},1fr)`;fg.style.width=`min(92vw,${C*130}px)`;fg.innerHTML=V.g.o.map((_,i)=>`<div data-i="${i}"></div>`).join('')}}
+  const hl=new Set(V.hl||[]);
+  if(F3.r){V.g.o.forEach((o,i)=>{const pl=o>=0?V.pl[o]:null,tl=F3.tiles[i];if(!tl)return;const h=!!pl&&hl.has(o);tl.hl=h;const key=pl?[o,pl.k,h,pl.n,pl.c].join('|'):'empty';if(tl.key!==key){tl.key=key;paintTile(tl.cv,pl,h);tl.tex.needsUpdate=true;tl.side.color.set(pl?pl.c:'#1d3fbf').multiplyScalar(.5)}});
+   const want=new Map();V.pl.forEach(p=>{if(p.a&&p.hm>=0)want.set(p.id,p)});
+   for(const [id,o] of F.pawns){const p=want.get(id);const key=p?[p.c,p.h,p.hm].join('|'):null;if(!p){o.obj.userData.dying=true}else if(o.key!==key){F3.group.remove(o.obj);F.pawns.delete(id)}}
+   for(const [id,p] of want){const o=F.pawns.get(id);if(o&&!o.obj.userData.dying)continue;if(o)F3.group.remove(o.obj);const obj=makePawn(p);const [x,z]=tilePos(p.hm);obj.position.set(x,.5,z-.48);obj.scale.setScalar(.82);F3.group.add(obj);F.pawns.set(id,{obj,key:[p.c,p.h,p.hm].join('|')})}
+   const ac=new Set(V.ac||[]);for(const [id,o] of F.pawns)o.obj.userData.active=ac.has(id)}
+  else{$$('#flatGrid div').forEach((d,i)=>{const o=V.g.o[i],pl=o>=0?V.pl[o]:null;d.style.background=pl?pl.c:'#1d3fbf';d.classList.toggle('hl',!!pl&&hl.has(o));d.innerHTML=pl?`${esc(pl.k>=0?CATS[pl.k].name:'הגרלה')}<small>${esc(pl.n)}${pl.hm===i&&pl.a?' ●':''}</small>`:'פנוי'})}
+  if(V.fl&&V.fl.n!==F.fln){F.fln=V.fl.n;this.flash(V.fl.i);SFX.draw()}
+  const fk=JSON.stringify(V.fin||0);if(fk!==F.fin){F.fin=fk;this.final(!!V.fin,V.fin||[])}
+  const sk=(V.scr||['','']).join('|');if(sk!==F.scrK){F.scrK=sk;this.screen(V.scr[0],V.scr[1])}},
+ flash(id){const V=ST||DEMO;V.g.o.forEach((o,i)=>{if(o!==id)return;if(F3.r){if(F3.tiles[i])F3.tiles[i].flash=1}else{const d=$$('#flatGrid div')[i];if(d){d.classList.add('fl');setTimeout(()=>d.classList.remove('fl'),220)}}})},
+ final(on,ids){if(!F3.r)return;F3.hemi.intensity=on?.1:.65;F3.dir.intensity=on?.12:.95;F3.blue.intensity=on?.4:1.8;F3.warm.intensity=on?0:.7;
+  F3.sp.forEach((s,i)=>{const o=on&&F.pawns.get(ids[i]);s.intensity=o?3:0;if(o){const p=o.obj.position;s.position.set(p.x,13,p.z+3);s.target.position.set(p.x,0,p.z)}})},
+ screen(a,b){if(!F3.r){$('#flatLogo span').textContent=a||'הבלוק';return}const c=F3.scrC,x=c.getContext('2d'),W=c.width,H=c.height;
+  const gr=x.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0c2290');gr.addColorStop(1,'#061458');x.fillStyle=gr;x.fillRect(0,0,W,H);
+  x.fillStyle='rgba(120,160,255,.07)';for(let i=4;i<W;i+=8)for(let j=4;j<H;j+=8)x.fillRect(i,j,4,4);
+  x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+  if(!a){const cs=58,gp=8,ox=W/2+150,oy=H/2-(cs*3+gp*2)/2;const pal=[['#6cc04a','#7fd35a','#5aa83c'],['#8b5a2b','#9c6b3a','#7a4e24'],['#7a4e24','#8b5a2b','#9c6b3a']];
+   for(let r=0;r<3;r++)for(let q=0;q<3;q++){x.fillStyle=pal[r][(q+r)%3];x.fillRect(ox+q*(cs+gp),oy+r*(cs+gp),cs,cs);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(ox+q*(cs+gp),oy+r*(cs+gp),cs,8)}
+   x.font='400 190px "Secular One",Rubik,sans-serif';x.fillStyle='#6b4a00';x.fillText('הבלוק',W/2-120,H/2+16);x.fillStyle='#f6c343';x.fillText('הבלוק',W/2-120,H/2+6)}
+  else{x.font=`400 ${a.length>8?120:170}px "Secular One",Rubik,sans-serif`;x.fillStyle='#6b4a00';x.fillText(a,W/2,H/2-(b?30:0)+10,W-60);x.fillStyle='#f6c343';x.fillText(a,W/2,H/2-(b?30:0),W-60);
+   if(b){x.font='500 54px Rubik,sans-serif';x.fillStyle='#ffffff';x.fillText(b,W/2,H/2+110,W-80)}}
+  F3.scrT.needsUpdate=true}
+};
+
+/* ================= HOST: STATE + NETWORK OUT ================= */
+function push(){if(!ST)return;ST.v++;const now=performance.now();
+ for(const k of ['ch','co','it'])if(ST[k]&&H.dl[k])ST[k].l=Math.max(0,Math.round((H.dl[k]-now)/100)/10);
+ if(H.b)syncB();RECV=now;render();sendState()}
+function sendState(){if(!NET.isHost||NET.kind==='off')return;const o=Object.assign({},ST);if(o.ph!=='lobby')delete o.mem;
+ if(NET.kind==='room'&&NET.nr){let s=JSON.stringify(o);if(new TextEncoder().encode(s).length>3900){o.st=o.st.slice(0,4);o.mem=(o.mem||[]).slice(0,12)}NET.nr.presence({r:'h',code:NET.code,st:o}).catch(()=>{})}
+ else if(NET.kind==='peer')for(const c of NET.conns.values())if(c.open)try{c.send({t:'st',st:o})}catch(e){}}
+function syncB(){const b=H.b;ST.b={p:[b.P[0].id,b.P[1].id],k:b.ci,c:b.ck.map(x=>Math.max(0,Math.round(x*100)/100)),mx:b.mx,tu:b.tu,ph:b.ph,i:b.it?b.it.k:-1,sh:b.sh,r:b.r,run:(b.ph==='ask'||b.ph==='reveal')?1:0};b.lastPush=performance.now()}
+function setM(m,u=''){ST.m=m;ST.u=u}
+function cleanProf(p){p=p&&typeof p==='object'?p:{};return {n:String(p.n||'שחקן/ית').replace(/[\u0000-\u001f‎‏‪-‮]/g,'').slice(0,14)||'שחקן/ית',c:COLORS.includes(p.c)?p.c:COLORS[0],h:HATK.includes(p.h)?p.h:'none',k:(Number.isInteger(p.k)&&CATS[p.k])?p.k:null}}
+function syncMem(){ST.mem=[...H.mem].map(([k,m])=>[k,m.n,m.c,m.h,m.k]);if(ST.ph==='lobby')lobbyPreview();push()}
+function lobbyPreview(){const hs=[...H.mem].map(([key,m])=>({key,...m})).slice(0,25);let n=ST.set.n||autoN(hs.length,ST.set.bots);n=Math.min(5,Math.max(n,Math.ceil(Math.sqrt(hs.length))));const N=n*n;
+ ST.g={R:n,C:n,o:Array(N).fill(-1)};ST.pl=hs.map((m,i)=>mk(i,{n:m.n,c:m.c,h:m.h,k:ST.set.cats==='rand'||m.k==null?-1:m.k,key:m.key,hm:(i*7+Math.floor(N/2))%N}));ST.pl.forEach(p=>ST.g.o[p.hm]=p.id)}
+function hostSeePeer(key,prof,acts){if(!ST||ST.kick.includes(key))return;let m=H.mem.get(key);const cp=cleanProf(prof);
+ if(!m){if(H.mem.size>=40)return;H.mem.set(key,cp);H.seen[key]=acts&&acts.length?Math.max(...acts.map(a=>+a.s||0)):0;onJoin(key,cp);return}
+ if(JSON.stringify(m)!==JSON.stringify(cp)){H.mem.set(key,cp);if(ST.ph==='lobby')syncMem()}
+ if(acts)for(const a of acts){const s=+a.s||0;if(s>(H.seen[key]||0)){H.seen[key]=s;handleAction(key,a)}}}
+function onJoin(key,m){toast(`${m.n} נכנס/ה לחדר`);SFX.draw();if(ST.ph==='lobby'){syncMem();return}
+ if(!ST.st.some(s=>s[0]===key))ST.st.push([key,m.n,0]);push()}
+function hostLeft(key){const m=H.mem.get(key);if(!m)return;H.mem.delete(key);toast(`${m.n} יצא/ה מהחדר`);
+ if(ST.ph==='lobby'){syncMem();return}
+ ST.st=ST.st.filter(s=>s[0]!==key);const pid=ST.pl.findIndex(p=>p.key===key);if(pid>=0)toBot(pid);push()}
+function toBot(pid){const p=ST.pl[pid];delete p.key;p.b=1;p.n=p.n.slice(0,9)+' (מחשב)';
+ if(H.pend&&H.pend.pid===pid)H.pend.done(H.pend.def);
+ if(H.b&&H.b.P[H.b.tu].id===pid&&H.b.ph==='ask')H.b.setBot()}
+function hostKick(key){if(key==='H'||key==='L2')return;const c=NET.conns.get(key);if(c){try{c.send({t:'kick'})}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},300)}
+ ST.kick=[...ST.kick,key].slice(-20);if(H.mem.has(key))hostLeft(key);else push()}
+function handleAction(key,a){if(!a||typeof a!=='object'||!ST)return;const pid=ST.pl.findIndex(p=>p.key===key);
+ if(a.t==='atk'){if(H.pend&&H.pend.kind==='atk'&&H.pend.pid===pid&&ST.ch&&ST.ch.t.includes(a.v))H.pend.done(a.v)}
+ else if(a.t==='cont'){if(H.pend&&H.pend.kind==='cont'&&H.pend.pid===pid)H.pend.done(a.v?1:0)}
+ else if(a.t==='ok'||a.t==='skip'||a.t==='stand'){if(H.b)H.b.act(key,a)}}
+function expect(kind,pid,sec,def){return new Promise((res,rej)=>{const done=v=>{clearTimeout(t);G.ab.delete(ab);H.pend=null;res(v)};const t=setTimeout(()=>done(def),sec*1000);const ab=()=>{clearTimeout(t);H.pend=null;rej(ABORT)};G.ab.add(ab);H.pend={kind,pid,def,done};if(ST.pl[pid].b)setTimeout(()=>H.pend&&H.pend.done(def),400)})}
+
+/* ================= HOST: GAME ================= */
+function pickItem(cat,b){const qd=ST.set.qd;let want;
+ if(qd==='easy')want=1;else if(qd==='hard')want=b.lastD===3?2:(Math.random()<.5?3:2);
+ else{const n=b.count,w3=n<2?0:Math.min(.35,.07*n),w2=n<1?0:Math.min(.55,.2+.07*n),r=Math.random();want=r<w3?3:r<w3+w2?2:1;if(want===3&&b.lastD===3)want=2}
+ if(b.afterSkip)want=Math.max(1,Math.min(want,(b.lastD||2)-1));
+ let pool=cat.items.filter(i=>!b.used.has(i.k));if(!pool.length){b.used.clear();pool=cat.items.slice()}
+ let p2=pool.filter(i=>i.d===want);if(!p2.length)p2=pool.filter(i=>Math.abs(i.d-want)===1);if(!p2.length)p2=pool;
+ const un=p2.filter(i=>!SEEN.has(i.k));const it=pick(un.length?un:p2);
+ b.used.add(it.k);SEEN.add(it.k);if(SEEN.size>Object.keys(ITEMS).length*.8)SEEN.clear();store.set('seen',[...SEEN]);
+ b.lastD=it.d;b.count++;b.afterSkip=false;return it}
+function adjEnemies(p){const {R,C,o}=ST.g,s=new Set();o.forEach((x,i)=>{if(x!==p.id)return;const r=Math.floor(i/C),c=i%C;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([a,b])=>{if(a<0||b<0||a>=R||b>=C)return;const q=o[a*C+b];if(q!==p.id&&q>=0)s.add(q)})});return [...s].map(i=>ST.pl[i])}
+function hostStart(){abortAll();const s=ST.set;ST.gid++;
+ Object.assign(ST,{ph:'game',b:null,it:null,ch:null,co:null,end:null,fin:0,st:[],hl:[],ac:[],pz:0,m:'',u:'',sc:null,fl:null,ban:null});
+ let allowed=CATS.map((_,i)=>i).filter(i=>!s.ex.includes(i));if(!allowed.length)allowed=[0];
+ const hs=[...H.mem].map(([key,m])=>({key,...m}));
+ const catOf=m=>(s.cats==='rand'||m.k==null||!allowed.includes(m.k))?pick(allowed):m.k;
+ (s.m==='duel'?duelGame(hs,allowed,catOf):floorGame(hs,allowed,catOf)).catch(e=>{if(e!==ABORT)console.error(e)})}
+async function drawPlayer(alive){const hum=alive.filter(p=>!p.b);let ch;
+ if(hum.length&&Math.random()<Math.max(hum.length/alive.length,.3))ch=pick(hum);else ch=pick(alive);
+ ST.scr=['',''];setM('הלוח בוחר…');const n=H.fast?5:11;
+ for(let i=0;i<n;i++){const p=i===n-1?ch:pick(alive);ST.fl={i:p.id,n:++H.flN};push();await hw(90+i*i*4)}
+ return ch}
+async function botBattle(A,D,final){const cat=CATS[D.k];ST.ac=[A.id,D.id];ST.hl=[A.id,D.id];
+ if(final){ST.fin=[A.id,D.id];ST.ban={t:'הגמר',n:++H.banN};ST.scr=['הגמר',`${A.n} נגד ${D.n}`];setM('');push();await hw(2000)}
+ else ST.scr=[cat.name,`${A.n} נגד ${D.n}`];
+ setM(`${A.n} תוקף/ת את ${D.n}`,`קרב בין מתמודדים ממוחשבים · קטגוריה: ${cat.name}`);push();await hw(2200);
+ const w=Math.random()<.5?A:D;ST.ac=[w.id];setM(`${w.n} ניצח/ה בקרב!`);push();await hw(1300);ST.ac=[];ST.hl=[];return w}
+function hostBattle(A,D,o={}){return (async()=>{
+ const ci=o.k!=null?o.k:D.k,cat=CATS[ci];ST.ac=[A.id,D.id];ST.hl=[A.id,D.id];setM('');
+ if(o.final){ST.fin=[A.id,D.id];ST.ban={t:o.ft||'הגמר',n:++H.banN};ST.scr=[o.ft||'הגמר',`${A.n} נגד ${D.n}`];push();await hw(2000)}else ST.scr=[cat.name,`${A.n} נגד ${D.n}`];
+ if(ST.set.intro||o.final){const l=o.final?5:4;ST.ph='intro';ST.it={a:A.id,d:D.id,k:ci,l};H.dl.it=performance.now()+l*1000;push();
+  await Promise.race([hw(l*1000),new Promise(r=>H.introSkip=r)]);H.introSkip=null;ST.it=null}
+ return await new Promise((res,rej)=>{
+  const base=ST.set.ck;const b={P:[A,D],cat,ci,ck:[A,D].map(p=>base+(p.s>=3?5:0)),tu:0,ph:'ask',it:null,sh:null,used:new Set(),count:0,lastD:0,afterSkip:false,t:0,bot:null,last:performance.now(),r:null,stand:{},lastPush:0};
+  b.mx=Math.max(...b.ck);H.b=b;ST.ph='battle';
+  b.setBot=()=>{const p=b.P[b.tu];b.bot=null;if(!p.b||!b.it)return;const L=BOT[ST.set.bl]||BOT.normal,pk=Math.max(.15,L.p-(b.it.d-1)*.1),knows=Math.random()<pk;b.bot={at:rnd(...L.t)*(1+(b.it.d-1)*.25)*(knows?1:.8)+(knows?0:.8),knows}};
+  const next=()=>{b.it=pickItem(cat,b);b.sh=cat.id==='scr'?scramble(b.it.w):null;b.ph='ask';b.r=null;b.stand={};b.setBot();push()};
+  b.correct=()=>{b.r={t:'ok',x:b.it.a[0]};b.ph='pause';b.pauseEnd=b.t+.6;push()};
+  b.skip=()=>{b.r={t:'rv',x:b.it.a[0]};b.ph='reveal';b.revealEnd=b.t+3;b.afterSkip=true;b.bot=null;push()};
+  const end=lo=>{b.ph='done';clearInterval(H.iv);H.iv=null;b.ck[lo]=0;b.r={t:'end',x:b.P[lo].n};push();
+   setTimeout(()=>{if(H.b!==b)return;H.b=null;G.ab.delete(ab);ST.b=null;ST.ac=[];ST.hl=[];ST.ph='game';res(b.P[1-lo])},1600)};
+  const ab=()=>{clearInterval(H.iv);H.iv=null;H.b=null;rej(ABORT)};G.ab.add(ab);
+  b.act=(key,a)=>{if(ST.pz||b.ph!=='ask'||!b.it||a.i!==b.it.k)return;const cur=b.P[b.tu];
+   if((a.t==='ok'||a.t==='skip')&&cur.key===key){a.t==='ok'?b.correct():b.skip()}
+   else if(a.t==='stand'&&!b.stand[key]){const e=ST.st.find(s=>s[0]===key);if(e){b.stand[key]=1;e[2]++;push()}}};
+  b.hostSkip=()=>{if(b.ph==='ask'&&!b.P[b.tu].b)b.skip()};
+  H.iv=setInterval(()=>{const now=performance.now(),dt=Math.min(1.2,(now-b.last)/1000);b.last=now;if(ST.pz||b.ph==='done')return;b.t+=dt;
+   if(b.ph==='ask'||b.ph==='reveal'){b.ck[b.tu]-=dt;if(b.ck[b.tu]<=0){end(b.tu);return}}
+   if(b.ph==='reveal'&&b.t>=b.revealEnd)next();
+   else if(b.ph==='pause'&&b.t>=b.pauseEnd){b.tu=1-b.tu;next()}
+   else if(b.ph==='ask'&&b.bot){b.bot.at-=dt;if(b.bot.at<=0){const k=b.bot.knows;b.bot=null;k?b.correct():b.skip()}}
+   if(now-b.lastPush>1000)push()},50);
+  next()})})()}
+function fillBFS(){const {R,C,o}=ST.g;let guard=0;while(o.includes(-1)&&guard++<50){const set=[];o.forEach((x,i)=>{if(x!==-1)return;const r=Math.floor(i/C),c=i%C;const nb=[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>a>=0&&b>=0&&a<R&&b<C).map(([a,b])=>o[a*C+b]).filter(q=>q>=0);if(nb.length)set.push([i,pick(nb)])});set.forEach(([i,q])=>o[i]=q)}}
+async function floorGame(hs,allowed,catOf){
+ const s=ST.set,on=hs.slice(0,25);let n=Math.min(5,Math.max(s.n||autoN(on.length,s.bots),Math.ceil(Math.sqrt(on.length))));const N=n*n;
+ ST.g={R:n,C:n,o:Array(N).fill(-1)};const cells=shuffle([...Array(N).keys()]);const pl=[];
+ const usedC=new Set();on.forEach((m,i)=>{let c=m.c;if(usedC.has(c))c=COLORS.find(x=>!usedC.has(x))||c;usedC.add(c);pl.push(mk(i,{n:m.n,c,h:m.h,k:catOf(m),key:m.key,hm:cells[i]}))});
+ if(s.bots||on.length<2){const names=shuffle(BOTNAMES),cols=shuffle(COLORS.filter(x=>!usedC.has(x)).concat(COLORS));for(let i=on.length;i<N;i++)pl.push(mk(i,{n:names[i%names.length],c:cols[(i-on.length)%cols.length],h:pick(HATK),k:pick(allowed),b:1,hm:cells[i]}))}
+ ST.pl=pl;pl.forEach(p=>ST.g.o[p.hm]=p.id);if(ST.g.o.includes(-1))fillBFS();
+ ST.st=hs.slice(25).map(m=>[m.key,m.n,0]);ST.scr=['',''];
+ setM('ברוכים הבאים לרצפה!',hs.length>1?'כל אחד רואה את המשבצת שלו עם הדמות שלו':'המשבצת שלך מסומנת בדמות שלך');push();await hw(2400);
+ while(true){let alive=ST.pl.filter(p=>p.a);if(alive.length<2)break;
+  let att=await drawPlayer(alive);
+  while(true){alive=ST.pl.filter(p=>p.a);const final=alive.length===2;const tg=adjEnemies(att);if(!tg.length)break;let def;
+   if(!att.b){ST.ph='choose';ST.ch={p:att.id,t:tg.map(t=>t.id),l:15};H.dl.ch=performance.now()+15000;ST.hl=ST.ch.t;setM('');push();
+    const v=await expect('atk',att.id,15,pick(tg).id);def=ST.pl[v];ST.ch=null;ST.hl=[];ST.ph='game'}
+   else{const hum=tg.filter(t=>!t.b);def=hum.length&&Math.random()<.4?pick(hum):pick(tg);if(!H.fast){setM(`${att.n} עלה/תה בהגרלה ובוחר/ת יריב/ה…`);push();await hw(1200)}}
+   const w=(!att.b||!def.b)?await hostBattle(att,def,{final}):await botBattle(att,def,final);
+   const l=w===att?def:att;if(w===def)def.k=att.k;
+   ST.g.o=ST.g.o.map(o=>o===l.id?w.id:o);l.a=0;w.w++;w.s++;ST.fin=0;ST.ac=[];ST.hl=[];
+   if(!l.b&&l.key){if(!ST.st.some(x=>x[0]===l.key))ST.st.push([l.key,l.n,0]);setM(`${l.n} הודח/ה ועלה/תה ליציע`,`${w.n} לקח/ה את כל המשבצות`)}else setM(`${w.n} לקח/ה את המשבצות של ${l.n}`);
+   if(!ST.pl.some(p=>p.a&&!p.b)&&!H.fast&&ST.pl.filter(p=>p.a).length>1){H.fast=true;setM('כל השחקנים הודחו','ממשיכים במהירות עד שיישאר/תישאר אחד/ת על הרצפה')}
+   push();if(ST.pl.filter(p=>p.a).length<2)break;await hw(1600);
+   if(!w.b){ST.ph='cont';ST.co={p:w.id,l:12};H.dl.co=performance.now()+12000;setM('');push();const c=await expect('cont',w.id,12,0);ST.co=null;ST.ph='game';if(!c||!adjEnemies(w).length)break}
+   else{if(!adjEnemies(w).length||Math.random()>.4)break;if(!H.fast){setM(`${w.n} ממשיך/ה לתקוף!`);push();await hw(1100)}}
+   att=w}
+  ST.scr=['','']}
+ const champ=ST.pl.find(p=>p.a);finishGame(champ,champ.w===1?'ניצחון אחד בדרך לראש הרצפה':`${champ.w} ניצחונות בדרך לראש הרצפה`)}
+async function duelGame(hs,allowed,catOf){
+ const A0=hs[0],B0=hs[1];const p0=mk(0,{n:A0.n,c:A0.c,h:A0.h,k:catOf(A0),key:A0.key,hm:0});
+ const others=allowed.filter(i=>i!==p0.k);
+ const p1=B0?mk(1,{n:B0.n,c:B0.c===A0.c?COLORS.find(c=>c!==A0.c):B0.c,h:B0.h==='none'?'cap':B0.h,k:catOf(B0),key:B0.key,hm:1}):mk(1,{n:pick(BOTNAMES),c:pick(COLORS.filter(c=>c!==A0.c)),h:pick(HATK),k:pick(others.length?others:allowed),b:1,hm:1});
+ ST.g={R:1,C:2,o:[0,1]};ST.pl=[p0,p1];ST.st=hs.slice(2).map(m=>[m.key,m.n,0]);
+ const need=Math.ceil(ST.set.best/2);ST.sc=[0,0];let round=0;
+ while(ST.sc[0]<need&&ST.sc[1]<need){round++;const dec=ST.sc[0]===need-1&&ST.sc[1]===need-1;
+  const di=dec?(Math.random()<.5?0:1):(round%2?1:0),D=ST.pl[di],A=ST.pl[1-di],k=dec?pick(allowed):D.k;
+  if(!dec){ST.scr=[`סיבוב ${round}`,scoreTxt()];setM(`סיבוב ${round}`,`קטגוריה: ${CATS[k].name}`);push();await hw(1800)}
+  const w=await hostBattle(A,D,{k,final:dec,ft:'סיבוב מכריע'});ST.fin=0;ST.sc[w.id]++;w.w++;
+  ST.scr=[w.n,'לקח/ה את הסיבוב · '+scoreTxt()];setM(`${w.n} לקח/ה את הסיבוב!`,scoreTxt());push();await hw(2000)}
+ const w=ST.pl[ST.sc[0]>ST.sc[1]?0:1];finishGame(w,'תוצאת הסדרה: '+scoreTxt())}
+const scoreTxt=()=>ST.sc?`${ST.pl[0].n} ${ST.sc[0]} · ${ST.pl[1].n} ${ST.sc[1]}`:'';
+function finishGame(w,txt){let king=null;for(const s of ST.st)if(s[2]>0&&(!king||s[2]>king[1]))king=[s[1],s[2]];
+ ST.ph='end';ST.end={w:w.id,x:txt,kg:king};ST.fin=[w.id];ST.ac=[w.id];ST.scr=[w.n,'המנצח/ת!'];setM('');push()}
+
+/* ================= TRANSPORTS ================= */
+function netReset(){try{NET.nr&&NET.nr.leave()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}
+ Object.assign(NET,{kind:'off',isHost:true,code:null,myKey:'H',nr:null,peer:null,conns:new Map(),conn:null,acts:[],seq:0,hostPeer:null,lastV:-1,found:false});MYKEYS=new Set(['H'])}
+function netAvail(){return NET.ns?'room':(window.Peer&&window.RTCPeerConnection&&!window.claude)?'peer':null}
+async function roomHost(code){const nr=await NET.ns.join('blok-'+code);NET.nr=nr;
+ nr.onPeers(ch=>{if(NET.nr!==nr)return;for(const p of ch.left)if(H.mem.has(p.peer))hostLeft(p.peer);
+  for(const p of [...ch.joined,...ch.updated]){if(p.isMe)continue;const pr=p.presence||{};if(pr.r==='c'&&pr.code===code)hostSeePeer(p.peer,pr.p,Array.isArray(pr.a)?pr.a.slice(-8):[])}},()=>toast('החיבור לחדר נפל'));
+ await nr.presence({r:'h',code})}
+async function roomJoin(code){const nr=await NET.ns.join('blok-'+code);NET.nr=nr;
+ nr.onPeers(ch=>{if(NET.nr!==nr)return;for(const p of ch.peers)if(p.isMe&&p.sameTab&&NET.myKey!==p.peer){NET.myKey=p.peer;MYKEYS=new Set([p.peer]);render()}
+  for(const p of [...ch.joined,...ch.updated]){const pr=p.presence||{};if(p.isMe||pr.r!=='h'||pr.code!==code)continue;if(!NET.hostPeer)NET.hostPeer=p.peer;if(p.peer===NET.hostPeer&&pr.st&&pr.st.pl)gotState(pr.st)}
+  for(const p of ch.left)if(p.peer===NET.hostPeer)hostGone()},()=>hostGone());
+ await nr.presence({r:'c',code,p:myProf(),a:[]})}
+function peerHost(code){return new Promise((res,rej)=>{const p=new Peer('blokmc-'+code,PEER_OPTS);NET.peer=p;let ok=false;
+ p.on('open',()=>{ok=true;res()});p.on('error',e=>{if(!ok){try{p.destroy()}catch(x){}rej(e)}});
+ p.on('disconnected',()=>{try{if(NET.peer===p)p.reconnect()}catch(e){}});
+ p.on('connection',c=>{c.on('open',()=>{NET.conns.set(c.peer,c)});
+  c.on('data',d=>{if(!d||typeof d!=='object')return;if(d.t==='prof'){hostSeePeer(c.peer,d.p,null);if(ST&&ST.ph!=='lobby')sendState()}else if(d.t==='act')handleAction(c.peer,d.a)});
+  c.on('close',()=>{NET.conns.delete(c.peer);if(H.mem.has(c.peer))hostLeft(c.peer)})})})}
+function peerJoin(code){return new Promise((res,rej)=>{const p=new Peer(PEER_OPTS);NET.peer=p;const to=setTimeout(()=>rej('nf'),12000);
+ p.on('open',id=>{NET.myKey=id;MYKEYS=new Set([id]);const c=p.connect('blokmc-'+code,{reliable:true});NET.conn=c;
+  c.on('open',()=>{clearTimeout(to);c.send({t:'prof',p:myProf()});res()});
+  c.on('data',d=>{if(d&&d.t==='st')gotState(d.st);else if(d&&d.t==='kick')kicked()});
+  c.on('close',()=>{if(NET.conn===c)hostGone()})});
+ p.on('error',e=>{clearTimeout(to);rej(e&&e.type==='peer-unavailable'?'nf':e)})})}
+function netSend(a){a.s=++NET.seq;if(NET.kind==='room'&&NET.nr){NET.acts=[...NET.acts,a].slice(-6);NET.nr.presence({a:NET.acts}).catch(()=>{})}
+ else if(NET.kind==='peer'&&NET.conn&&NET.conn.open)NET.conn.send({t:'act',a})}
+function sendProf(){if(NET.isHost){const m=H.mem.get('H');if(m){Object.assign(m,myProf());if(ST&&ST.ph==='lobby')syncMem()}return}
+ if(NET.kind==='room'&&NET.nr)NET.nr.presence({p:myProf()}).catch(()=>{});else if(NET.kind==='peer'&&NET.conn&&NET.conn.open)NET.conn.send({t:'prof',p:myProf()})}
+function actAs(key,a){if(NET.isHost)handleAction(key,a);else netSend(a)}
+function gotState(st){if(!st||typeof st!=='object'||!Array.isArray(st.pl)||!st.g)return;if(ST&&st.gid===ST.gid&&st.v<=NET.lastV)return;
+ NET.lastV=st.v;NET.found=true;ST=st;RECV=performance.now();render()}
+function hostGone(){if(NET.isHost||NET.kind==='off')return;toast('המארח/ת סגר/ה את החדר',4000);leaveRoom()}
+function kicked(){toast('המארח/ת הוציא/ה אותך מהחדר',4000);leaveRoom()}
+
+/* ================= ROOMS: CREATE / JOIN / LEAVE ================= */
+async function createRoom(){abortAll();netReset();if(NET.nsP&&!NET.ns)NET.ns=await NET.nsP;const kind=netAvail();
+ if(!kind){toast('כאן אי אפשר לפתוח חדר ברשת. אפשר לשחק נגד המחשב.',4000);return}
+ toast('פותחים חדר…');let code=null;
+ for(let i=0;i<4&&!code;i++){const c=String(Math.floor(10000+Math.random()*90000));try{if(kind==='room')await roomHost(c);else await peerHost(c);code=c}catch(e){console.warn(e)}}
+ if(!code){toast('לא הצלחנו לפתוח חדר. נסו שוב בעוד רגע.',4000);return}
+ NET.kind=kind;NET.code=code;NET.isHost=true;ST=newState(code);H.mem=new Map([['H',myProf()]]);H.seen={};
+ location.hash='room-'+code;
+ S.view='lobby';panel('#lobby');show('#top');syncMem()}
+async function joinRoom(code){abortAll();netReset();if(NET.nsP&&!NET.ns)NET.ns=await NET.nsP;const kind=netAvail();
+ if(!kind){$('#joinNote').textContent='כאן אי אפשר להתחבר לחדר ברשת.';return}
+ NET.kind=kind;NET.isHost=false;NET.code=code;ST=null;S.view='lobby';panel('#lobby');show('#top');renderLobby();
+
+ try{if(kind==='room')await roomJoin(code);else await peerJoin(code)}catch(e){notFound();return}
+ setTimeout(()=>{if(NET.code===code&&!NET.found)notFound()},9000)}
+function notFound(){if(NET.isHost)return;netReset();ST=null;if(/^#room-/.test(location.hash))location.hash='';
+ S.view='menu';openMenu();panel('#join');$('#joinNote').textContent='לא מצאנו חדר פתוח עם הקוד הזה. בדקו את הקוד, או שהמארח/ת יפתח/תפתח מחדש.'}
+function leaveRoom(){abortAll();netReset();ST=null;if(/^#room-/.test(location.hash))location.hash='';
+ ['#battle','#intro','#msg','#end','#banner','#plPanel','#top'].forEach(i=>show(i,false));Floor.sync();openMenu()}
+function startSolo(kind){abortAll();netReset();MYKEYS=new Set(kind==='local'?['H','L2']:['H']);ST=newState(null);
+ const s=S.set;ST.set={m:kind==='duel'||kind==='local'?'duel':'floor',n:kind==='quick'?3:s.size,ck:s.clock,qd:s.qd,cats:'pick',bots:1,bl:s.bot,best:s.best,ex:[],intro:s.intro};
+ H.mem=new Map([['H',myProf()]]);if(kind==='local')H.mem.set('L2',{n:S.p2.name||'שחקן/ית 2',c:S.p2.color,h:'cap',k:S.p2.cat!=null?CI[S.p2.cat]:null});
+ S.view='game';panel(null);show('#landing',false);show('#top');hostStart()}
+
+/* ================= CLIENT RENDER ================= */
+const myKeyFor=pid=>{const p=ST&&ST.pl[pid];return p&&p.key&&MYKEYS.has(p.key)?p.key:null};
+const amStanding=()=>!!ST&&ST.st.some(s=>MYKEYS.has(s[0]));
+const ck=[$('#ck0'),$('#ck1')];
+let msgSig='',lastItem=-1,lastR='',lastBan=0,endGid=-1,lastTick=-1;
+function render(){Floor.sync();if(!ST||(S.view!=='game'&&S.view!=='lobby'))return;
+ if(!NET.isHost&&ST.kick&&ST.kick.includes(NET.myKey)){kicked();return}
+ if(ST.ph==='lobby'){if(S.view==='game'){S.view='lobby';['#battle','#intro','#msg','#end','#plPanel'].forEach(i=>show(i,false));panel('#lobby')}renderLobby();renderTop();return}
+ if(S.view==='lobby'){S.view='game';panel(null)}
+ show('#top');renderTop();renderMsg();renderIntro();renderBattle();renderEnd();renderPl();
+ if(ST.ban&&ST.ban.n!==lastBan){lastBan=ST.ban.n;banner(ST.ban.t)}}
+function banner(t){const b=$('#banner');b.firstElementChild.textContent=t;b.classList.remove('hide');const d=b.firstElementChild;d.style.animation='none';d.offsetWidth;d.style.animation='';clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.add('hide'),1850)}
+function renderTop(){const alive=ST.pl.filter(p=>p.a).length;
+ $('#leftPill').textContent=ST.ph==='lobby'?(NET.code?`חדר ${NET.code}`:'הבלוק'):ST.sc?scoreTxt():`נשארו ${alive} על הרצפה`+(ST.st.length?` · ${ST.st.length} ביציע`:'');
+ const host=NET.isHost&&ST.ph!=='lobby';show('#pauseB',host);$('#pauseB').classList.toggle('on',!!ST.pz);
+ const b=ST.b;show('#hostSkipB',host&&NET.kind!=='off'&&ST.ph==='battle'&&!!b&&!ST.pl[b.p[b.tu]].b&&!myKeyFor(b.p[b.tu]))}
+function renderMsg(){let sig='',html='',btns=[];S.tilePick=null;const ph=ST.ph;
+ if(ph==='choose'&&ST.ch){const p=ST.pl[ST.ch.p],k=myKeyFor(ST.ch.p);
+  if(k){html=`<b>${MYKEYS.size>1?esc(p.n)+', עלית':'עלית'} בהגרלה!</b> בחרו משבצת צמודה לתקוף <span class="cd" data-l="ch"></span>`;btns=ST.ch.t.map(id=>({t:`${esc(ST.pl[id].n)} · ${esc(CATS[ST.pl[id].k].name)}`,f:()=>actAs(k,{t:'atk',v:id})}));S.tilePick=id=>{if(ST.ch&&ST.ch.t.includes(id))actAs(k,{t:'atk',v:id})};sig='ch'+ST.ch.p+ST.ch.t.join()}
+  else{html=`<b>${esc(p.n)}</b> עלה/תה בהגרלה ובוחר/ת יריב/ה <span class="cd" data-l="ch"></span>`;sig='chx'+ST.ch.p}}
+ else if(ph==='cont'&&ST.co){const p=ST.pl[ST.co.p],k=myKeyFor(ST.co.p);
+  if(k){html=`<b>ניצחת!</b> להמשיך לתקוף או לחזור? <span class="cd" data-l="co"></span>${p.s===3?'<small>3 ניצחונות ברצף: 5 שניות בונוס בכל קרב מעכשיו.</small>':''}`;btns=[{t:'להמשיך לתקוף',c:'gold',f:()=>actAs(k,{t:'cont',v:1})},{t:'לחזור ולחכות',f:()=>actAs(k,{t:'cont',v:0})}];sig='co'+ST.co.p}
+  else{html=`<b>${esc(p.n)}</b> ניצח/ה ומחליט/ה אם להמשיך <span class="cd" data-l="co"></span>`;sig='cox'+ST.co.p}}
+ else if(ph==='game'&&ST.m){html=`<b>${esc(ST.m)}</b>${ST.u?`<small>${esc(ST.u)}</small>`:''}`;sig='m'+ST.m+ST.u}
+ if(html&&amStanding()&&ph!=='battle'){html+='<small>את/ה ביציע: בקרבות עונים בשקט, וכל תשובה נכונה שווה נקודה.</small>';sig+='s'}
+ show('#msg',!!html);if(sig===msgSig)return;msgSig=sig;const m=$('#msg');m.querySelector('.mt').innerHTML=html;const mb=m.querySelector('.mb');mb.innerHTML='';
+ btns.forEach(b=>{const e=document.createElement('button');e.className='btn '+(b.c||'');e.innerHTML=b.t;e.onclick=()=>{mb.querySelectorAll('button').forEach(x=>x.disabled=true);b.f()};mb.appendChild(e)});
+ if(btns.length&&sig.startsWith('ch'))SFX.go()}
+function renderIntro(){const on=ST.ph==='intro'&&ST.it;show('#intro',!!on);if(!on)return;const A=ST.pl[ST.it.a],D=ST.pl[ST.it.d],cat=CATS[ST.it.k];
+ $('#introVs').innerHTML=`${esc(A.n)}<em>נגד</em>${esc(D.n)}`;$('#introCat').innerHTML=`קטגוריה: <b>${esc(cat.name)}</b> · ${esc(cat.how)}`;$('#introEx').innerHTML=`לדוגמה: ${esc(cat.ex[0])} ← <b>${esc(cat.ex[1])}</b>`;show('#introGo',NET.isHost)}
+function renderBattle(){const b=ST.b,on=ST.ph==='battle'&&b;show('#battle',!!on);if(!on){lastItem=-1;return}
+ const P=b.p.map(i=>ST.pl[i]),cat=CATS[b.k],it=ITEMS[b.i];
+ P.forEach((p,i)=>{ck[i].querySelector('.cn').textContent=p.n;ck[i].style.setProperty('--c',p.c);ck[i].querySelector('.cs').textContent=[p.b?'מחשב':(myKeyFor(p.id)?'את/ה':''),p.s>=3?'בונוס רצף +5':''].filter(Boolean).join(' · ');ck[i].classList.toggle('act',i===b.tu&&b.ph!=='done')});
+ $('#bcat').textContent=cat.name;$('#bprompt').textContent=cat.q;
+ if(b.i!==lastItem){lastItem=b.i;S.sentOk=null;const q=$('#bq');if(it){if(cat.id==='scr'){q.textContent=b.sh||'';q.classList.add('ltr')}else{q.textContent=it.q;q.classList.remove('ltr')}}$('#ansI').value='';Voice.consume();$('#heard').textContent=''}
+ const rs=JSON.stringify(b.r);if(rs!==lastR){lastR=rs;const a=$('#bans');
+  if(!b.r){a.textContent='';a.className='bans'}
+  else if(b.r.t==='ok'){a.textContent='✓ '+b.r.x;a.className='bans ok';SFX.ok();const sc=$('#screen');sc.classList.remove('okf');void sc.offsetWidth;sc.classList.add('okf')}
+  else if(b.r.t==='rv'){a.textContent='התשובה: '+b.r.x;a.className='bans rv';SFX.skip()}
+  else if(b.r.t==='end'){a.textContent='נגמר הזמן ל'+b.r.x+'!';a.className='bans no';SFX.lose()}}
+ const turnP=P[b.tu],mine=!!myKeyFor(turnP.id),cont=b.p.some(i=>myKeyFor(i)),stand=!cont&&amStanding();
+ const can=!ST.pz&&b.ph==='ask'&&(mine||(stand&&!S.standDone.has(b.i)));
+ const inp=$('#ansI');inp.disabled=!can;$('#ansF').classList.toggle('stand',stand);show('#skipB',cont);$('#skipB').disabled=!(mine&&b.ph==='ask'&&!ST.pz);
+ inp.placeholder=stand?'את/ה ביציע: ענו בשקט, בקול או בהקלדה':'כתבו תשובה ולחצו Enter';
+ if(can&&document.activeElement!==inp&&matchMedia('(pointer:fine)').matches)inp.focus();
+ $('#bturn').innerHTML=ST.pz?'<b style="color:var(--gold)">המשחק בעצירה</b>':b.ph==='done'?'':mine?(MYKEYS.size>1?`תורו/ה של <b style="color:${esc(turnP.c)}">${esc(turnP.n)}</b>`:'התור שלך! אומרים את התשובה בקול או כותבים'):(turnP.b?`${esc(turnP.n)} חושב/ת…`:`בתור: ${esc(turnP.n)}`);
+ const me=ST.st.find(s=>MYKEYS.has(s[0]));
+ $('#standbar').innerHTML=stand&&me?`את/ה ביציע · <b>${me[2]}</b> נקודות${S.standDone.has(b.i)?' · ✓ נכון!':''}`:(ST.st.length?`ביציע: ${ST.st.length} צופים`:'')}
+function renderEnd(){const on=ST.ph==='end'&&ST.end;show('#end',!!on);if(!on)return;const w=ST.pl[ST.end.w];
+ $('#endT').textContent=myKeyFor(w.id)&&MYKEYS.size===1?'ניצחת!':`${w.n} ניצח/ה!`;$('#endP').textContent=ST.end.x;
+ $('#endK').textContent=ST.end.kg?`המלך/ה של היציע: ${ST.end.kg[0]} עם ${ST.end.kg[1]} נקודות`:'';
+ show('#againB',NET.isHost);$('#againB').textContent=NET.kind==='off'?'עוד משחק':'חזרה לחדר';
+ $('#toMenuB').textContent=NET.isHost?'לתפריט':'יציאה מהחדר';
+ if(endGid!==ST.gid){endGid=ST.gid;FX.show(12);SFX.win()}}
+function renderPl(){if($('#plPanel').classList.contains('hide'))return;const host=NET.isHost&&NET.kind!=='off';
+ const rows=ST.pl.filter(p=>!p.b||p.a).map(p=>`<div class="pl"><span class="dot" style="background:${esc(p.c)}"></span><div><b>${esc(p.n)}</b><br><small>${p.a?esc(CATS[p.k]?CATS[p.k].name:''):'הודח/ה'}${p.b?' · מחשב':''}</small></div><span class="sp"></span>${host&&p.key&&p.key!=='H'?`<button class="btn kick" data-k="${esc(p.key)}">הוצאה</button>`:''}</div>`);
+ const st=ST.st.map(s=>`<div class="pl"><span class="dot" style="background:#5b6b7c"></span><div><b>${esc(s[1])}</b><br><small>ביציע · ${s[2]} נקודות</small></div><span class="sp"></span>${host&&s[0]!=='H'&&!ST.pl.some(p=>p.key===s[0])?`<button class="btn kick" data-k="${esc(s[0])}">הוצאה</button>`:''}</div>`);
+ $('#plList').innerHTML=rows.join('')+st.join('')}
+$('#plList').onclick=e=>{const b=e.target.closest('.kick');if(b)hostKick(b.dataset.k)};
+$('#leftPill').onclick=()=>{if(!ST||ST.ph==='lobby')return;$('#plPanel').classList.toggle('hide');renderPl()};
+function uiTick(){requestAnimationFrame(uiTick);if(!ST)return;const el=(performance.now()-RECV)/1000;
+ if(ST.ph==='battle'&&ST.b){const b=ST.b;[0,1].forEach(i=>{let v=b.c[i];if(i===b.tu&&b.run&&!ST.pz)v=Math.max(0,v-el);ck[i].querySelector('.ct').textContent=v>=10?Math.ceil(v):v.toFixed(1);ck[i].querySelector('.cb i').style.width=(v/b.mx*100)+'%';ck[i].classList.toggle('low',v<10);
+  if(i===b.tu&&b.run&&v<5&&myKeyFor(b.p[i])){const f=Math.floor(v);if(f!==lastTick){lastTick=f;SFX.tick()}}})}
+ $$('.cd').forEach(s=>{const src=s.dataset.l==='ch'?ST.ch:s.dataset.l==='co'?ST.co:null;if(src)s.textContent=Math.max(0,Math.ceil(src.l-el))});
+ if(ST.ph==='intro'&&ST.it)$('#introCount').textContent=Math.max(1,Math.ceil(ST.it.l-el))}
+requestAnimationFrame(uiTick);
+
+/* ---- answering ---- */
+function tryAnswer(t){const b=ST&&ST.b;if(!b||ST.ph!=='battle'||ST.pz||b.ph!=='ask'||!t.trim())return false;const it=ITEMS[b.i];if(!it)return false;
+ const k=myKeyFor(b.p[b.tu]);
+ if(k){if(S.sentOk===b.i)return true;if(isSkip(t)){S.sentOk=b.i;actAs(k,{t:'skip',i:b.i});return true}if(isMatch(t,it.a)){S.sentOk=b.i;actAs(k,{t:'ok',i:b.i});return true}return false}
+ if(!b.p.some(i=>myKeyFor(i))&&amStanding()&&!S.standDone.has(b.i)&&isMatch(t,it.a)){S.standDone.add(b.i);const sk=ST.st.find(s=>MYKEYS.has(s[0]))[0];actAs(sk,{t:'stand',i:b.i});SFX.ok();render();return true}
+ return false}
+function showWrong(t,quiet){if(!quiet)SFX.bad();const a=$('#bans');a.textContent='✗ '+t;a.className='bans no';lastR='wrong';const sc=$('#screen');sc.classList.remove('nof');void sc.offsetWidth;sc.classList.add('nof')}
+Voice.fns.add((t,fin)=>{if(S.view!=='game'||!ST||ST.ph!=='battle')return;if(tryAnswer(t)){Voice.consume();return}
+ const b=ST.b;if(fin&&t.trim()&&b&&b.ph==='ask'&&myKeyFor(b.p[b.tu]))showWrong(t.trim(),true)});
+$('#ansF').onsubmit=e=>{e.preventDefault();const v=$('#ansI').value;$('#ansI').value='';if(!v.trim())return;if(!tryAnswer(v)){const b=ST&&ST.b;if(b&&myKeyFor(b.p[b.tu]))showWrong(v.trim());else{$('#standbar').textContent='✗ '+v.trim()}}};
+$('#skipB').onclick=()=>{const b=ST&&ST.b;if(!b)return;const k=myKeyFor(b.p[b.tu]);if(k&&b.ph==='ask'&&S.sentOk!==b.i){S.sentOk=b.i;actAs(k,{t:'skip',i:b.i})}};
+
+/* ================= LOBBY ================= */
+const RS={m:[['floor','רצפה'],['duel','אחד על אחד']],n:[[0,'אוטומטי'],[2,'2×2'],[3,'3×3'],[4,'4×4'],[5,'5×5']],ck:[[30,'30 שנ׳'],[45,'45 שנ׳'],[60,'60 שנ׳']],
+ qd:[['easy','רק קלות'],['normal','רגיל'],['hard','קשות']],cats:[['pick','כל אחד בוחר'],['rand','הכול בהגרלה']],bots:[[1,'להשלים במחשב'],[0,'רק אנשים']],bl:[['easy','קל'],['normal','רגיל'],['hard','קשה']],best:[[3,'הטוב מ-3'],[5,'הטוב מ-5']]};
+function renderLobby(){show('#lobby',S.view==='lobby');
+ const host=NET.isHost;$('#lobCode').textContent=NET.code||'-----';
+ $('#lobNote').textContent=NET.kind==='room'?'שולחים לחברים את הקישור או את הקוד. כדי להיכנס הם צריכים חשבון Claude והזמנה לדף הזה (בכפתור השיתוף של Claude).':NET.kind==='peer'?'שולחים את הקישור בקבוצה. כל מי שלוחץ עליו נכנס לחדר מהטלפון או מהמחשב.':'';
+ if(!ST){$('#lobCount').textContent='מתחברים לחדר…';$('#lobList').innerHTML='';show('#lobSet',false);show('#startB',false);show('#myCatWrap',false);return}
+ show('#myCatWrap',ST.set.cats!=='rand');show('#lobSet');
+ const mem=ST.mem||[];$('#lobCount').textContent=`בחדר: ${mem.length}`+(ST.set.m==='duel'&&mem.length>2?' · שניים על הרצפה, השאר ביציע':'');
+ $('#lobList').innerHTML=mem.map(([k,n,c,h,ci])=>`<div class="pl"><span class="dot" style="background:${esc(c)}"></span><div><b>${esc(n)}</b>${MYKEYS.has(k)?' <small>(את/ה)</small>':''}<br><small>${ST.set.cats==='rand'?'קטגוריה בהגרלה':ci!=null&&CATS[ci]?esc(CATS[ci].name):'עוד לא בחר/ה קטגוריה'}</small></div><span class="sp"></span>${k==='H'?'<span class="tagx">מארח/ת</span>':''}${host&&k!=='H'?`<button class="btn kick" data-k="${esc(k)}">הוצאה</button>`:''}</div>`).join('');
+ const sel=$('#myCat');if(!sel.options.length)sel.innerHTML='<option value="">בחרו קטגוריה…</option>'+CATS.map((c,i)=>`<option value="${i}">${c.name}</option>`).join('');
+ const mine=myProf().k;if(document.activeElement!==sel)sel.value=mine==null?'':String(mine);
+ for(const [key,opts] of Object.entries(RS)){const el=$(`[data-rs=${key}]`);el.classList.toggle('ro',!host);const sig=host+'|'+ST.set[key];if(el.dataset.sig===sig)continue;el.dataset.sig=sig;
+  el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(ST.set[key])===String(v)}" ${host?'':'tabindex="-1"'}>${t}</button>`).join('')}
+ const ch=$('#exChips');ch.classList.toggle('ro',!host);const exs=host+'|'+ST.set.ex.join();if(ch.dataset.sig!==exs){ch.dataset.sig=exs;ch.innerHTML=CATS.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${!ST.set.ex.includes(i)}">${c.name}</button>`).join('')}
+ $('#lobSetSum').textContent=host?'הגדרות החדר':'הגדרות החדר (המארח/ת קובע/ת)';
+ show('#startB',host);$('#startB').disabled=!mem.length}
+$('#lobList').onclick=e=>{const b=e.target.closest('.kick');if(b&&NET.isHost)hostKick(b.dataset.k)};
+$('#lobby').addEventListener('click',e=>{const b=e.target.closest('[data-rs] button');if(!b||!NET.isHost||!ST)return;const key=b.parentElement.dataset.rs;const v=b.dataset.v;ST.set[key]=isNaN(+v)?v:+v;syncMem()});
+$('#exChips').onclick=e=>{const b=e.target.closest('button');if(!b||!NET.isHost||!ST)return;const i=+b.dataset.i;const ex=new Set(ST.set.ex);ex.has(i)?ex.delete(i):ex.add(i);if(ex.size>=CATS.length)return;ST.set.ex=[...ex];syncMem()};
+$('#myCat').onchange=e=>{const v=e.target.value;S.me.cat=v===''?null:CATS[+v].id;store.set('me',S.me);sendProf()};
+$('#startB').onclick=()=>{if(NET.isHost&&ST){panel(null);S.view='game';hostStart()}};
+$('#leaveB').onclick=()=>leaveRoom();
+$('#copyLink').onclick=()=>{const link=(NET.kind==='room'?ART_URL:location.href.split('#')[0])+'#room-'+NET.code;
+ const done=()=>toast('הקישור הועתק. שולחים אותו לחברים!');try{navigator.clipboard.writeText(link).then(done,()=>{$('#lobNote').textContent='הקישור: '+link})}catch(e){$('#lobNote').textContent='הקישור: '+link}};
+
+/* ================= MENUS ================= */
+function seg(el,opts,key){el.innerHTML=opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${String(S.set[key])===String(v)}">${t}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;S.set[key]=isNaN(+v)?v:+v;store.set('set',S.set);el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}}
+function swatches(el,obj,key,cb){el.innerHTML=COLORS.map(c=>`<button type="button" class="sw" style="background:${c}" data-c="${c}" aria-label="צבע" aria-pressed="${obj.color===c}"></button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('.sw');if(!b)return;obj.color=b.dataset.c;store.set(key,obj);el.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb()}}
+let panelStack=[];
+const PANELS=['#profile','#menu','#p2','#mictest','#catpick','#join','#lobby'];
+function panel(id){PANELS.forEach(p=>show(p,p===id));if(id&&panelStack[panelStack.length-1]!==id)panelStack.push(id)}
+function back(){panelStack.pop();const p=panelStack.pop()||'#menu';panel(p)}
+$$('[data-back]').forEach(b=>b.onclick=back);
+function previewMe(){if(ST)return;const p=DEMO.pl[4];p.n=$('#nameI').value.trim()||'את/ה';p.c=S.me.color;p.h=S.me.hat;Floor.sync()}
+function openProfile(){S.view='profile';$('#nameI').value=S.me.name;swatches($('#swatches'),S.me,'me',previewMe);
+ $('#hats').innerHTML=HATS.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${S.me.hat===v}">${t}</button>`).join('');
+ $('#hats').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.me.hat=b.dataset.v;store.set('me',S.me);$$('#hats button').forEach(x=>x.setAttribute('aria-pressed',x===b));previewMe()};
+ panel('#profile');previewMe()}
+$('#nameI').addEventListener('input',previewMe);
+$('#enterB').onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}show('#landing',false);openProfile()};
+$('#profileOk').onclick=()=>{const n=$('#nameI').value.trim();if(!n){$('#nameI').focus();$('#nameI').placeholder='צריך שם כדי לעלות לרצפה';return}S.me.name=n;store.set('me',S.me);
+ if(S.pendingCode){const c=S.pendingCode;S.pendingCode=null;joinRoom(c);return}openMenu()};
+function openMenu(){S.view='menu';show('#landing',false);show('#top',false);$('#hello').textContent=`שלום ${S.me.name}!`;
+ seg($('[data-set=size]'),[[3,'3×3'],[4,'4×4'],[5,'5×5']],'size');seg($('[data-set=clock]'),[[30,'30 שניות'],[45,'45 שניות'],[60,'60 שניות']],'clock');
+ seg($('[data-set=bot]'),[['easy','קל'],['normal','רגיל'],['hard','קשה']],'bot');seg($('[data-set=qd]'),[['easy','רק קלות'],['normal','רגיל'],['hard','קשות']],'qd');
+ seg($('[data-set=best]'),[[3,'הטוב מ-3'],[5,'הטוב מ-5']],'best');$('#introChk').checked=S.set.intro;panelStack=[];panel('#menu')}
+$('#introChk').onchange=e=>{S.set.intro=e.target.checked;store.set('set',S.set)};
+$('#editProfile').onclick=openProfile;
+$('#micTestB').onclick=()=>{$('#micNote').textContent=Voice.avail()?'':'בדפדפן הזה אין זיהוי קולי. כותבים את התשובה ולוחצים Enter.';panel('#mictest')};
+$('#micTestToggle').onclick=()=>Voice.toggle();
+let soloKind=null;
+$$('.mode').forEach(b=>b.onclick=()=>{const m=b.dataset.mode;
+ if(m==='room'){createRoom();return}
+ if(m==='join'){$('#joinNote').textContent='';$('#codeI').value='';panel('#join');setTimeout(()=>$('#codeI').focus(),50);return}
+ soloKind=m;if(m==='local'){$('#name2').value=S.p2.name;swatches($('#swatches2'),S.p2,'p2');panel('#p2')}else openCats(0)});
+$('#joinOk').onclick=()=>{const c=$('#codeI').value.replace(/\D/g,'');if(c.length!==5){$('#joinNote').textContent='הקוד הוא 5 ספרות.';return}$('#joinNote').textContent='מתחברים…';joinRoom(c)};
+$('#codeI').addEventListener('keydown',e=>{if(e.key==='Enter')$('#joinOk').click()});
+$('#p2Ok').onclick=()=>{S.p2.name=$('#name2').value.trim()||'שחקן/ית 2';store.set('p2',S.p2);openCats(0)};
+let catFor=0,catSel=null;
+function openCats(who){catFor=who;const pl=who?S.p2:S.me;catSel=pl.cat||null;
+ $('#catTitle').textContent=who?`${S.p2.name}, באיזה תחום את/ה הכי טוב/ה?`:soloKind==='local'?`${S.me.name}, באיזה תחום את/ה הכי טוב/ה?`:'באיזה תחום את/ה הכי טוב/ה?';
+ const groups=[...new Set(CATS.map(c=>c.g))];
+ $('#catList').innerHTML=groups.map(g=>`<div class="cgrp">${g}</div><div class="cgrid">${CATS.filter(c=>c.g===g).map(c=>`<button type="button" class="cat" data-c="${c.id}" aria-pressed="${catSel===c.id}"><b>${c.name}</b><span>${c.q} · ${c.items.length} פריטים</span></button>`).join('')}</div>`).join('');
+ $('#catOk').disabled=!catSel;$('#catOk').textContent=soloKind==='local'&&!who?'ממשיכים':'לעלות לרצפה';panel('#catpick')}
+$('#catList').onclick=e=>{const b=e.target.closest('.cat');if(!b)return;catSel=b.dataset.c;$$('#catList .cat').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#catOk').disabled=false};
+$('#catRand').onclick=()=>{catSel=pick(CATS).id;$$('#catList .cat').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===catSel));$('#catOk').disabled=false};
+$('#catOk').onclick=()=>{if(!catSel)return;if(catFor){S.p2.cat=catSel;store.set('p2',S.p2)}else{S.me.cat=catSel;store.set('me',S.me)}
+ if(soloKind==='local'&&!catFor){openCats(1);return}startSolo(soloKind)};
+$('#exitB').onclick=()=>{if(ST&&ST.ph!=='lobby'&&ST.ph!=='end'&&Date.now()-S.exitArm>3000){S.exitArm=Date.now();toast(NET.isHost&&NET.kind!=='off'?'לחצו שוב כדי לצאת. החדר ייסגר לכולם.':'לחצו שוב כדי לצאת מהמשחק');return}leaveRoom()};
+$('#againB').onclick=()=>{if(!NET.isHost||!ST)return;if(NET.kind==='off'){hostStart();return}abortAll();Object.assign(ST,{ph:'lobby',end:null,fin:0,ac:[],hl:[],b:null,st:[],scr:['',''],m:'',sc:null});show('#end',false);panel('#lobby');S.view='lobby';syncMem()};
+$('#toMenuB').onclick=()=>leaveRoom();
+$('#pauseB').onclick=()=>{if(!NET.isHost||!ST)return;ST.pz=ST.pz?0:1;if(H.b)H.b.last=performance.now();push()};
+$('#hostSkipB').onclick=()=>{if(NET.isHost&&H.b)H.b.hostSkip()};
+$('#introGo').onclick=()=>{if(NET.isHost&&H.introSkip)H.introSkip()};
+const sndUI=()=>{$('#sndW').style.display=S.snd?'':'none'};sndUI();
+$('#sndB').onclick=()=>{S.snd=!S.snd;store.set('snd',S.snd);sndUI()};
+$('#micB').onclick=()=>Voice.toggle();$('#micTop').onclick=()=>Voice.toggle();
+$('#flatGrid').onclick=e=>{const d=e.target.closest('[data-i]');const V=ST||DEMO;if(d&&S.tilePick){const o=V.g.o[+d.dataset.i];if(o>=0)S.tilePick(o)}};
+
+/* ================= PAGES ================= */
+const total=CATS.reduce((s,c)=>s+c.items.length,0);
+const PAGES={
+ about:()=>`<h1 class="h">אודות הבלוק</h1>
+ <p class="lead">שעשועון טריוויה בעברית על מיינקראפט, בפורמט של שעשועון רצפה. הרצפה מחולקת לבלוקים, כל בלוק שייך לשחקן או לשחקנית, ובקרבות קצרים מול שעון שחמט עונים בקול וכובשים את הרצפה.</p>
+ <div class="stats"><div><b>${CATS.length}</b>קטגוריות של מיינקראפט</div><div><b>${total}</b>שאלות, רמזים ומילים</div><div><b>25</b>שחקנים בחדר אחד, כל אחד מהמכשיר שלו</div><div><b>בקול</b>עונים בדיבור, ואפשר להקליד</div></div>
+ <h2>מה זה?</h2><p>לפני המשחק כל אחד בוחר תחום שהוא מכיר: מובים, ביומים, כישופים, רדסטון, פקודות ועוד. הלוח מגריל מי תוקף, ומי שעלה בהגרלה בוחר בלוק צמוד ויוצא לקרב בקטגוריה של מי שהותקף. לכל צד שעון משלו, ומי שהזמן שלו נגמר ראשון יוצא מהרצפה ומשאיר את כל הבלוקים שלו למנצח.</p>
+ <h2>דרכים לשחק</h2><p><b>חדר עם חברים:</b> פותחים חדר, מקבלים קוד של 5 ספרות וקישור, וכל אחד נכנס מהטלפון או מהמחשב שלו. הרצפה גדלה לבד עד 5×5, ומשבצות ריקות מקבלות מתמודדים ממוחשבים (אם רוצים). <b>משחק מהיר ונגד המחשב:</b> לבד, מול מתמודדים ממוחשבים. <b>אחד על אחד:</b> סדרת קרבות, הטוב מ-3 או מ-5. <b>שניים על מסך אחד:</b> מול מי שיושב לידכם.</p>
+ <h2>היציע</h2><p>בחדר עם חברים, מי שהודח לא יושב בצד: הוא עולה ליציע ועונה בשקט על מה שעל המסך. כל תשובה נכונה שנאמרה לפני המתמודדים שווה נקודה, ובסוף מכתירים את המלך או המלכה של היציע.</p>
+ <h2>מי אנחנו</h2><p>זה פרויקט מעריצים עצמאי. הוא לא קשור ל-Mojang, ל-Microsoft או לשום שעשועון בטלוויזיה. מיינקראפט הוא סימן מסחרי של Mojang.</p>`,
+ 'how-to-play':()=>`<h1 class="h">איך משחקים</h1>
+ <p class="lead">כל בלוק על הרצפה הוא שחקן/ית. תוקפים בלוק צמוד, מנצחים בקרב של שעון שחמט, ולוקחים את השטח. מי שנשאר/ת אחרון/ה מנצח/ת.</p>
+ <h2>בוחרים קטגוריה</h2><p>לפני המשחק כל אחד בוחר תחום ממיינקראפט שהוא טוב בו. הקטגוריה מופיעה על הבלוק שלך, וכולם רואים אותה. בחדר עם חברים המארח/ת יכול/ה לקבוע שהקטגוריות יוגרלו.</p>
+ <h2>הלוח בוחר</h2><p>הלוח מגריל שחקן/ית. מי שעלה/תה בוחר/ת בלוק צמוד לתקוף: לוחצים עליו על הרצפה או על הכפתור. יש 15 שניות להחליט.</p>
+ <h2>הקרב</h2><p>הקרב תמיד בקטגוריה של מי שמותקף. לכל צד שעון משלו. על המסך מופיע רמז או שאלה, ומי שבתור אומר/ת את התשובה. תשובה נכונה עוצרת את השעון שלך ומעבירה את התור ליריב/ה עם שאלה חדשה.</p>
+ <h2>דלג</h2><p>לא יודעים? אומרים "דלג" או לוחצים על הכפתור. התשובה מתגלה, השעון שלך רץ עוד 3 שניות, ואז מגיעה שאלה חדשה (וקלה יותר), עדיין בתור שלך.</p>
+ <h2>נגמר הזמן</h2><p>מי שהשעון שלו מגיע לאפס יוצא מהרצפה, והמנצח/ת לוקח/ת את כל הבלוקים שלו. אם המותקף/ת ניצח/ה, הוא/היא מקבל/ת גם את הקטגוריה של התוקף/ת.</p>
+ <h2>ממשיכים או חוזרים</h2><p>אחרי ניצחון בוחרים: להמשיך לתקוף בלוק צמוד, או לחזור ולחכות להגרלה. 3 ניצחונות ברצף שווים 5 שניות בונוס על השעון בכל קרב שאחריהם.</p>
+ <h2>הגמר</h2><p>כשנשארים שניים, האולפן מחשיך, המסך מכריז "הגמר" וזרקור נדלק על כל מתמודד/ת. מי שמנצח/ת נשאר/ת לבד, והמשחק נגמר בזיקוקים.</p>
+ <h2>הגדרות החדר</h2><table><tr><th>הגדרה</th><th>מה אפשר לבחור</th></tr><tr><td>מצב</td><td>רצפה, או אחד על אחד (הטוב מ-3 או מ-5)</td></tr><tr><td>גודל הרצפה</td><td>אוטומטי לפי מספר השחקנים, או מ-2×2 עד 5×5</td></tr><tr><td>שעון</td><td>30, 45 או 60 שניות לכל מתמודד/ת</td></tr><tr><td>קושי השאלות</td><td>רק קלות, רגיל (מהקל לקשה) או קשות</td></tr><tr><td>קטגוריות</td><td>כל אחד בוחר, או הכול בהגרלה. אפשר גם להוציא קטגוריות מהמשחק</td></tr><tr><td>משבצות ריקות</td><td>להשלים במתמודדים ממוחשבים (ובאיזו רמה), או לשחק רק בין אנשים</td></tr></table>
+ <p>בזמן המשחק המארח/ת יכול/ה לעצור ולהמשיך לכולם, להוציא שחקן/ית מהחדר, ולדלג על מי שלא עונה בתור שלו/ה.</p>
+ <h2>איך עונים בקול</h2><ul><li>לוחצים פעם אחת על המיקרופון, והוא נשאר פתוח לאורך המשחק.</li><li>אפשר לענות בעברית או באנגלית: "אנדרמן" ו-"enderman" שניהם עובדים.</li><li>בכרום, במחשב ובאנדרואיד, הזיהוי עובד הכי טוב.</li><li>אין מיקרופון? כותבים ולוחצים Enter.</li></ul>`,
+ categories:()=>`<h1 class="h">הקטגוריות</h1><p class="lead">${CATS.length} קטגוריות ו-${total} פריטים בשלוש רמות קושי. כל קרב מתחיל בקלים ומתקדם, ואף פעם לא באות שתי שאלות קשות ברצף.</p>
+ ${[...new Set(CATS.map(c=>c.g))].map(g=>`<h2>${g}</h2>`+CATS.filter(c=>c.g===g).map(c=>`<div class="cc"><b>${c.name}</b><span class="q">${c.q}</span><small>${c.how}</small><small>לדוגמה: ${esc(c.ex[0])} ← ${esc(c.ex[1])} · ${c.items.length} פריטים</small></div>`).join('')).join('')}`,
+ faq:()=>`<h1 class="h">שאלות נפוצות</h1>
+ <h2>צריך להירשם?</h2><p>לא. בוחרים שם, צבע וכובע, ועולים לרצפה.</p>
+ <h2>איך מזמינים חברים?</h2><p>בתפריט בוחרים "חדר עם חברים", ולוחצים "העתקת קישור". שולחים את הקישור בקבוצה, או את הקוד של 5 ספרות. כשהמשחק פתוח בתוך Claude, החברים צריכים חשבון Claude והזמנה לדף (בכפתור השיתוף). כשהמשחק מועלה כאתר רגיל, כל מי שיש לו את הקישור נכנס.</p>
+ <h2>מה קורה אם מישהו יוצא באמצע?</h2><p>המשבצת שלו ממשיכה עם מתמודד ממוחשב, והמשחק לא נעצר. אם המארח/ת יוצא/ת, החדר נסגר.</p>
+ <h2>המיקרופון לא עובד</h2><p>בודקים בתפריט את "בדיקת מיקרופון". אם הדפדפן לא תומך או שהגישה חסומה, עונים בהקלדה. אין שום חיסרון במשחק.</p>
+ <h2>התשובה שלי נכונה ולא התקבלה</h2><p>נסו את השם באנגלית או בצורה הקצרה שלו. למשל "גולם" במקום "גולם ברזל".</p>
+ <h2>זה משחק רשמי של מיינקראפט?</h2><p>לא. זה פרויקט מעריצים עצמאי, לא קשור ל-Mojang או ל-Microsoft.</p>`};
+function route(){const h=location.hash.slice(1);if(PAGES[h]){$('#pageA').innerHTML=`<button class="btn close" id="closeP" aria-label="סגירה">סגירה</button>`+PAGES[h]();$('#closeP').onclick=()=>{location.hash=''};show('#page');$('#page').scrollTop=0}else show('#page',false)}
+addEventListener('hashchange',route);
+$('#page').onclick=e=>{if(e.target.id==='page')location.hash=''};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#page').classList.contains('hide'))location.hash=''});
+
+/* ================= BOOT ================= */
+Voice.init();Voice.ui();
+try{if(window.claude&&window.claude.use){NET.nsP=window.claude.use('room').then(r=>{NET.ns=r;return r}).catch(()=>null)}}catch(e){}
+if(!init3D()){show('#gl',false);show('#flat');show('#flatLogo')}
+Floor.sync();route();
+const rm=/^#room-(\d{5})$/.exec(location.hash);if(rm)S.pendingCode=rm[1];
+if(S.pendingCode&&S.me.name){$('#enterB').textContent='נכנסים לחדר '+S.pendingCode}
+const redraw=()=>{F3.tiles&&F3.tiles.forEach(t=>t.key='');F.scrK=null;Floor.sync()};
+if(document.fonts){Promise.race([Promise.all([document.fonts.load('400 40px "Secular One"'),document.fonts.load('500 24px Rubik')]),new Promise(r=>setTimeout(r,2500))]).then(redraw).catch(()=>{})}
+}
+</script>
+</body>
+</html>
